@@ -58,6 +58,24 @@ limite du modèle sur ce type de scène (**écart de domaine** : RLVS = bagarres
 plusieurs ; ici, une scène jouée en intérieur, mouvements mimés et retenus). Le seuil n'a **pas** été modifié pour
 « faire passer » ces essais (cela reviendrait à régler sur deux vidéos de démonstration).
 
+## Essai sur une vidéo de vidéosurveillance (18/11/2026, un montage d'actualités de 30 s)
+Vidéo fournie par l'utilisateur (vol dans un café, Davis, Californie, 2018 ; montage de chaîne d'information avec bandeaux et
+plans zoomés). **Elle n'est pas versionnée** (droits de la chaîne et de la police : à citer, pas à redistribuer). Analyse locale, rien envoyé.
+Pas d'étiquette par seconde : lecture visuelle de l'auteur du test (voleur qui entre vers 4-8 s, bousculade près de la porte de 14 à 22 s).
+
+| Fenêtre de 5 s (pas de 2,5 s) | 0-5 | 2,5-7,5 | 5-10 | 7,5-12,5 | 10-15 | 12,5-17,5 | 15-20 | 17,5-22,5 | 20-25 | 22,5-27,5 | 25-30 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Probabilité de violence | 0,04 | 0,66 | 0,92 | 0,93 | 0,52 | 0,37 | 0,94 | 0,99 | 0,99 | 0,96 | 0,84 |
+
+- Calme au début (0,04), puis **très élevée pendant la bousculade (0,94 à 0,99)** : cohérent. Avec la règle du direct (2 fenêtres de suite au-dessus de 0,5),
+  l'alerte partirait à la fin de la 2e fenêtre, vers 10 s de vidéo (+ environ 5,5 s de calcul), donc près du début de la bousculade.
+- Mais elle est aussi élevée (0,92-0,93) quand le voleur entre en courant, **sans violence physique** : fausse alerte probable à cet endroit.
+- Pose : le modèle ne voit que la cliente assise (tronc exploitable 61 %) ; aucune personne détectée sur les plans zoomés de la bousculade.
+- Chute : aucune alerte avec les règles du direct (5 s) ; règles figées à 2 s : 1 alerte à 25,8 s (personne accroupie ou à terre derrière le comptoir,
+  cadre large) : ambigu, ce n'est pas une chute accidentelle.
+- Lecture : sur des images de vidéosurveillance ressemblant à RLVS, le modèle réagit bien ; c'est cohérent avec l'hypothèse de l'écart de domaine
+  (échec sur la scène jouée en intérieur). Un seul extrait montés, **pas une mesure**.
+
 ## Limites
 - RLVS est facile et très homogène (vidéos de rue, de téléphone, de caméra). Un F1 de 0,98 est proche de la validation : il
   n'y a pas de surapprentissage visible, mais cela ne prédit pas la performance dans une scène de salon ou de démonstration.
