@@ -43,9 +43,10 @@ def test_auto_falls_back_when_too_imprecise():
     assert (c.camera_lat, c.camera_lng) == FIXED and "imprécise" in note
 
 
-def test_config_reads_camera_location():
+def test_config_reads_camera_location(tmp_path):
+    absent = tmp_path / "absent.env"  # jamais le vrai ai/.env
     env = {"VIGILIS_API_KEY": "k", "CAMERA_LOCATION": "auto"}
-    assert load_config(env_path=None, environ=env).auto_location is True
-    assert load_config(env_path=None, environ={"VIGILIS_API_KEY": "k"}).auto_location is False
+    assert load_config(env_path=absent, environ=env).auto_location is True
+    assert load_config(env_path=absent, environ={"VIGILIS_API_KEY": "k"}).auto_location is False
     with pytest.raises(ConfigError):
-        load_config(env_path=None, environ={"VIGILIS_API_KEY": "k", "CAMERA_LOCATION": "gps"})
+        load_config(env_path=absent, environ={"VIGILIS_API_KEY": "k", "CAMERA_LOCATION": "gps"})

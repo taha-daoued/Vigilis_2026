@@ -132,7 +132,7 @@ cd ai && venv\Scripts\python.exe -m vigilis_ai.view --source 0 --fall --send --c
 ```
 Ne pas utiliser `--send` avec un fichier vidéo : ses chutes partiraient comme de vraies alertes.
 
-## 7. Tests (au 16/11/2026)
+## 7. Tests (au 18/11/2026)
 | Zone | Commande | Résultat |
 |---|---|---|
 | Backend | `cd backend && venv\Scripts\python.exe -m pytest` | 63 réussis |
