@@ -1,0 +1,41 @@
+id,domaine,cas,type_de_preuve,resultat,cible_proposee,statut,preuve
+P01,Pose YOLO26n-pose,Tronc exploitable (épaules et hanches visibles) personne debout,mesure,"97,2 % de 5844 détections (160 vidéos GMDCSA24)","≥ 90 %",ATTEINT,reports/data/pose_summary.json
+P02,Pose YOLO26n-pose,Tronc exploitable personne couchée,mesure,"93,3 % de 2937 détections","≥ 90 %",ATTEINT,reports/data/pose_summary.json
+P03,Suivi des personnes,Identifiant perdu (id None) quand la personne est couchée,mesure,"17,5 % des détections couchées contre 2,6 % debout","≤ 5 %",NON ATTEINT (atténué par le suivi de secours du 18/11),reports/data/pose_summary.json
+P04,Suivi des personnes,Vidéos à une seule personne avec changement d'identifiant,mesure,"10 vidéos sur 160 avec plus d'un identifiant",informatif,INFORMATIF,reports/data/pose_per_video.csv
+P05,Pose YOLO26n-pose,Détections de personne en trop (1 seule personne filmée),mesure,"0,008 par image",informatif,INFORMATIF,reports/data/pose_summary.json
+P06,Latence pose,Pose seule sur CPU,mesure,"médiane 175 ms (p95 308 ms) soit 5,7 images/s","médiane ≤ 200 ms",ATTEINT (médiane ; p95 au-dessus),reports/data/latency_models.json
+P07,Latence pose,Pose pendant que VideoMAE tourne (chute + violence),mesure,"médiane 764 ms ; 1,03 image/s (p95 1522 ms)","≥ 5 images/s",NON ATTEINT,reports/data/latency_concurrent.json
+P08,Latence webcam,Images périmées gardées par le pilote avant correctif,mesure,"environ 32 images en attente soit 1067 ms de retard (estimation à partir du nombre d'images et de la cadence)","≤ 100 ms",NON ATTEINT (avant correctif),reports/data/latency_camera.json
+P09,Latence webcam,Âge de l'image traitée après correctif (LatestFrameReader),mesure,"médiane 15 ms (max 48 ms) ; 306 images périmées écartées","≤ 100 ms",ATTEINT,reports/data/latency_camera.json
+F01,Chute (règles),Chute contre activité normale : jeu de réglage GMDCSA24 (3 sujets) règles figées 2 s,mesure,"rappel 54,8 % (34/62 ; IC95 42,5-66,6 %) ; précision 97,1 % ; 1 fausse alerte sur 61","rappel ≥ 80 %",NON ATTEINT,reports/data/fall_summary.json
+F02,Chute (règles),Chute contre activité normale : sujet 4 règles figées 2 s,mesure (jeu déjà mesuré 3 fois),"rappel 35,3 % (6/17 ; IC95 17,3-58,7 %) ; 0 fausse alerte sur 20","rappel ≥ 80 %",NON ATTEINT,reports/data/fall_summary.json
+F03,Chute (règles),Fausses alertes par heure de vidéo normale (GMDCSA24),mesure peu représentative,"6,5 par heure (réglage ; 1 alerte sur 0,154 h de vidéos choisies) ; 0 sur le sujet 4","≤ 1 par heure",NON ATTEINT (activités denses : non transposable à une journée réelle),reports/data/fall_summary.json
+F04,Chute (règles),Réglage du direct (par défaut 5 s) évalué sur GMDCSA24,mesure,"3/62 et 0/17",sans objet,NON CONCLUANT (vidéos de 5 à 13 s : la personne n'est au sol que 2 à 4 s),reports/data/fall_summary.json
+F05,Chute (direct webcam),Chutes jouées sur un lit de face,observation (petit échantillon),"6 détectées sur 8 (3 sur 5 d'après les notes puis 3 sur 3 vérifiées sur enregistrement) ; aucune fausse alerte observée","rappel ≥ 80 %",NON ATTEINT (75 % ; n = 8 ; une personne),docs/EVALUATION_CHUTE.md
+F06,Chute (direct webcam),Délai de l'événement à la réception de l'alerte,mesure (7 alertes),"médiane 7,1 s (7,08 à 7,41 s) dont 5 s d'immobilité exigée","≤ 3 s",NON ATTEINT (5 s d'immobilité imposées par conception ; environ 2 s non décomposées),reports/data/latency_live_alerts.json
+F07,Chute (direct webcam),Chute vers l'arrière ou de côté ou corps partiellement caché,sans objet,non testé,rappel ≥ 80 %,NON EXÉCUTÉ,
+F08,Chute (direct webcam),Couché lent / assis vite / ramasser un objet (négatifs difficiles),observation partielle,"assis sur le lit et relevé visibles sans alerte sur l'enregistrement du 18/11 ; pas de série comptée",≤ 1 fausse alerte par heure,NON EXÉCUTÉ (série à compter),
+V01,Violence VideoMAE,Violence contre normal : rappel sur le test RLVS verrouillé,mesure,"99,3 % (149/150 ; IC95 97,8-100 %)","≥ 90 %",ATTEINT (sur RLVS),reports/data/violence_summary.json
+V02,Violence VideoMAE,Violence contre normal : spécificité sur le test RLVS,mesure,"97,3 % (146/150 ; IC95 94,4-99,4 %)","≥ 95 %",ATTEINT (sur RLVS),reports/data/violence_summary.json
+V03,Violence VideoMAE,Qualité globale sur le test RLVS,mesure,"F1 0,984 ; AUC ROC 0,998 ; AUC PR 0,998 ; Brier 0,014",informatif,INFORMATIF,reports/data/violence_summary.json
+V04,Violence baseline,Mouvement + gradient boosting sur le même test,mesure,"F1 0,748 ; rappel 76,0 % ; spécificité 72,7 % ; AUC 0,789",sans objet,INFORMATIF (VideoMAE nettement meilleur),reports/data/violence_summary.json
+V05,Violence VideoMAE (direct webcam),Bagarre jouée sans contact en intérieur,observation (1 essai de 27 s),"non détectée : probabilité maximale 0,16 ; contrôle sur l'enregistrement à pleine cadence 0,02 à 0,23","rappel ≥ 90 %",NON ATTEINT (écart de domaine),docs/EVALUATION_VIOLENCE.md
+V06,Violence VideoMAE (direct webcam),Gestes normaux et poussées légères,observation (48 s),"aucune alerte ; probabilité 0,01 à 0,26","≤ 1 fausse alerte par heure",INFORMATIF (durée trop courte pour un taux),docs/EVALUATION_VIOLENCE.md
+V07,Violence VideoMAE,Latence d'une fenêtre de 16 images sur CPU,mesure,"médiane 5,54 s (p95 6,41 s) ; en parallèle de la pose 5,77 s","≤ 3 s",NON ATTEINT,reports/data/latency_models.json
+V08,Violence VideoMAE,Variante int8 (poids 8 bits),mesure de vitesse seulement,"médiane 4,50 s soit 19 % plus rapide ; précision non mesurée","≤ 3 s",NON ATTEINT ET NON RETENU (gain insuffisant),reports/data/latency_models.json
+V09,Violence VideoMAE,Délai d'alerte en direct (fenêtre de 5 s puis 2 fenêtres consécutives),estimation à partir des mesures,"environ 16 s au mieux (4 s de remplissage + 2 fenêtres de 5,8 s) ; plus si la violence débute en cours de fenêtre","≤ 3 s",NON ATTEINT (estimation),
+V10,Violence VideoMAE,Fausses alertes par heure de vidéo normale (RLVS),mesure par clip,"19,4 par heure de clips (4 alertes sur 0,206 h) ; baseline 198,9","≤ 1 par heure",NON ATTEINT (par clip : le direct utilise 2 fenêtres consécutives ; non transposable),reports/data/violence_summary.json
+V11,Violence (clips maison),Mesure sur vos propres clips (protocole prêt),sans objet,clips non tournés,rappel ≥ 90 % et spécificité ≥ 95 %,NON EXÉCUTÉ,docs/PROTOCOLE_VIDEOS_MAISON.md
+B01,Backend,Latence POST /incidents (clé API + doublon + écriture Firestore),mesure (12 requêtes),"médiane 300 ms ; p95 524 ms ; max 1203 ms",informatif,INFORMATIF,reports/data/latency_backend.json
+B02,Dashboard,Affichage d'une alerte après sa sauvegarde,estimation (non mesurée de bout en bout),"actualisation toutes les 2,5 s donc 0 à 2,5 s ; WebSocket non fait","≤ 3 s au total",NON MESURÉ,
+B03,Chaîne complète,De l'événement confirmé à l'alerte visible (pose 0,2 s + POST 0,3 s + actualisation ≤ 2,5 s),estimation,"≈ 0,5 à 3,0 s après la confirmation","≤ 3 s",ESTIMATION AU LIMITE,
+T01,Tests automatiques,Backend (pytest),mesure,"63 réussis le 18/11/2026",tous,ATTEINT,
+T02,Tests automatiques,Service IA (pytest),mesure,"112 réussis le 18/11/2026 (dont suivi de secours, lecture webcam, violence)",tous,ATTEINT,
+T03,Tests automatiques,Frontend (vitest),mesure,"34 réussis le 18/11/2026",tous,ATTEINT,
+T04,Tests automatiques,Règles Firestore (émulateur),mesure ancienne,"14 réussis le 16/11/2026 ; non relancés le 18/11",tous,ATTEINT (non relancé),
+S01,SOS,SOS avec GPS réel,observation,"alerte reçue avec position du navigateur (16/11)",sans objet,OBSERVÉ,
+S02,SOS,SOS sans GPS (position de repli),observation,"alertes du 16/11 avec la position de démonstration",sans objet,OBSERVÉ,
+R01,Charge,10 clients simulés (Locust),sans objet,non exécuté,à définir,NON EXÉCUTÉ,
+R02,Répétition,Démonstration sans Internet (Firestore est en ligne : prévoir l'émulateur),sans objet,non exécuté,fonctionne hors ligne,NON EXÉCUTÉ,
+R03,Résilience,Panne réseau ou caméra en conditions réelles,tests unitaires seulement,"réessais du client testés avec un faux serveur ; coupure réelle non testée",sans objet,PARTIEL,

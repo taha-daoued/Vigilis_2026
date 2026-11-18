@@ -1,0 +1,23 @@
+{
+  "videos": 160,
+  "fausses_detections_supplementaires_par_image": 0.008,
+  "identifiants_distincts_par_video_moyenne": 1.06,
+  "videos_avec_rupture_identite (>1 id)": 10,
+  "par_posture": {
+    "debout": {
+      "lignes": 5844,
+      "sans_identifiant_pct": 2.6,
+      "torse_exploitable_pct": 97.2
+    },
+    "autre": {
+      "lignes": 755,
+      "sans_identifiant_pct": 2.5,
+      "torse_exploitable_pct": 98.3
+    },
+    "couche": {
+      "lignes": 2937,
+      "sans_identifiant_pct": 17.5,
+      "torse_exploitable_pct": 93.3
+    }
+  }
+}

@@ -188,3 +188,9 @@ backend/   app/{main,auth,sos,incidents,detections,models,repository,roles,fireb
 ai/        vigilis_ai/ (pose, fall, client, clock, evaluate, tune...), violence/ (RLVS, VideoMAE), tests/
 docs/      PLANNING, DOCUMENTATION, COMPTE_RENDU, EVALUATION_CHUTE, FIRESTORE_MODEL, DESIGN_SYSTEM, DEMO_SCRIPT
 ```
+
+## 11. Évaluation complète des modèles (18/11/2026)
+Rapport `reports/evaluation.md` (PDF : `reports/evaluation.pdf`), matrice `reports/test-matrix.csv`, mesures brutes `reports/data/`,
+figures `reports/figures/`, scripts `ai/evaluation/`. Correction du retard de la webcam : `ai/vigilis_ai/capture.py`
+(`LatestFrameReader`, retard des images de 1,07 s à 15 ms). Lancer la chute et la violence ensemble ramène la pose à 1 image par
+seconde sur ce PC (voir le rapport, section 3.4).

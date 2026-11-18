@@ -1,0 +1,15 @@
+{
+  "post_incidents_ms": {
+    "n": 12,
+    "median": 300.0,
+    "p95": 524.0,
+    "min": 240.0,
+    "max": 1203.0
+  },
+  "health_ms": {
+    "n": 20,
+    "median": 4.1,
+    "p95": 4.9
+  },
+  "remarque": "POST = verification de la cle, controle de doublon, ecriture de l'alerte et du journal dans Firestore (europe-west8)"
+}

@@ -1,0 +1,162 @@
+{
+  "dev|defaut_5s (direct actuel)": {
+    "n_chutes": 62,
+    "n_normales": 61,
+    "TP": 3,
+    "FN": 59,
+    "FP": 0,
+    "TN": 61,
+    "precision": 1.0,
+    "rappel": 0.048,
+    "rappel_IC95": [
+      0.017,
+      0.133
+    ],
+    "specificite": 1.0,
+    "F1": 0.092,
+    "fausses_alertes_par_heure": 0.0,
+    "heures_normales": 0.154,
+    "delai_median_s": 5.1,
+    "delai_max_s": 5.1
+  },
+  "dev|regle_2s": {
+    "n_chutes": 62,
+    "n_normales": 61,
+    "TP": 33,
+    "FN": 29,
+    "FP": 1,
+    "TN": 60,
+    "precision": 0.971,
+    "rappel": 0.532,
+    "rappel_IC95": [
+      0.41,
+      0.651
+    ],
+    "specificite": 0.984,
+    "F1": 0.688,
+    "fausses_alertes_par_heure": 6.5,
+    "heures_normales": 0.154,
+    "delai_median_s": 2.1,
+    "delai_max_s": 2.9
+  },
+  "dev|fige_2s (jeu public)": {
+    "n_chutes": 62,
+    "n_normales": 61,
+    "TP": 34,
+    "FN": 28,
+    "FP": 1,
+    "TN": 60,
+    "precision": 0.971,
+    "rappel": 0.548,
+    "rappel_IC95": [
+      0.425,
+      0.666
+    ],
+    "specificite": 0.984,
+    "F1": 0.701,
+    "fausses_alertes_par_heure": 6.5,
+    "heures_normales": 0.154,
+    "delai_median_s": 2.1,
+    "delai_max_s": 3.0
+  },
+  "dev|fige_5s": {
+    "n_chutes": 62,
+    "n_normales": 61,
+    "TP": 3,
+    "FN": 59,
+    "FP": 0,
+    "TN": 61,
+    "precision": 1.0,
+    "rappel": 0.048,
+    "rappel_IC95": [
+      0.017,
+      0.133
+    ],
+    "specificite": 1.0,
+    "F1": 0.092,
+    "fausses_alertes_par_heure": 0.0,
+    "heures_normales": 0.154,
+    "delai_median_s": 5.1,
+    "delai_max_s": 5.1
+  },
+  "final|defaut_5s (direct actuel)": {
+    "n_chutes": 17,
+    "n_normales": 20,
+    "TP": 0,
+    "FN": 17,
+    "FP": 0,
+    "TN": 20,
+    "precision": 0.0,
+    "rappel": 0.0,
+    "rappel_IC95": [
+      0.0,
+      0.184
+    ],
+    "specificite": 1.0,
+    "F1": 0.0,
+    "fausses_alertes_par_heure": 0.0,
+    "heures_normales": 0.054,
+    "delai_median_s": null,
+    "delai_max_s": null
+  },
+  "final|regle_2s": {
+    "n_chutes": 17,
+    "n_normales": 20,
+    "TP": 6,
+    "FN": 11,
+    "FP": 1,
+    "TN": 19,
+    "precision": 0.857,
+    "rappel": 0.353,
+    "rappel_IC95": [
+      0.173,
+      0.587
+    ],
+    "specificite": 0.95,
+    "F1": 0.5,
+    "fausses_alertes_par_heure": 18.5,
+    "heures_normales": 0.054,
+    "delai_median_s": 2.1,
+    "delai_max_s": 2.1
+  },
+  "final|fige_2s (jeu public)": {
+    "n_chutes": 17,
+    "n_normales": 20,
+    "TP": 6,
+    "FN": 11,
+    "FP": 0,
+    "TN": 20,
+    "precision": 1.0,
+    "rappel": 0.353,
+    "rappel_IC95": [
+      0.173,
+      0.587
+    ],
+    "specificite": 1.0,
+    "F1": 0.522,
+    "fausses_alertes_par_heure": 0.0,
+    "heures_normales": 0.054,
+    "delai_median_s": 2.1,
+    "delai_max_s": 2.1
+  },
+  "final|fige_5s": {
+    "n_chutes": 17,
+    "n_normales": 20,
+    "TP": 0,
+    "FN": 17,
+    "FP": 0,
+    "TN": 20,
+    "precision": 0.0,
+    "rappel": 0.0,
+    "rappel_IC95": [
+      0.0,
+      0.184
+    ],
+    "specificite": 1.0,
+    "F1": 0.0,
+    "fausses_alertes_par_heure": 0.0,
+    "heures_normales": 0.054,
+    "delai_median_s": null,
+    "delai_max_s": null
+  }
+}

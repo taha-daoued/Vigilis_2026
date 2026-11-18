@@ -14,6 +14,7 @@ import time
 
 import cv2
 
+from vigilis_ai.capture import LatestFrameReader
 from vigilis_ai.client import Sender, build_fall_body, build_violence_body
 from vigilis_ai.clock import FrameClock
 from vigilis_ai.config import ConfigError, load_config
@@ -57,6 +58,8 @@ def main() -> None:
     cap = cv2.VideoCapture(int(args.source) if args.source.isdigit() else args.source)
     if not cap.isOpened():
         raise SystemExit(f"Impossible d'ouvrir la source : {args.source}")
+    if args.source.isdigit():  # webcam : toujours l'image la plus récente (le pilote garde sinon ~1 s d'images périmées)
+        cap = LatestFrameReader(cap)
     est = PoseEstimator(args.model)
     make = tuned_params if args.tuned else FallParams
     detector = FallDetector(make(confirm_s=args.confirm_s)) if args.fall else None

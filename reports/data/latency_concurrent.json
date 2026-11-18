@@ -1,0 +1,20 @@
+{
+  "duree_s": 65,
+  "pose_images_par_s": 1.03,
+  "pose_ms": {
+    "n": 67,
+    "median": 763.8,
+    "p95": 1522.0,
+    "max": 2573.6,
+    "mean": 903.3
+  },
+  "videomae_fenetres": 11,
+  "videomae_ms": {
+    "n": 11,
+    "median": 5774.0,
+    "p95": 6258.0,
+    "max": 6258.0,
+    "mean": 5886.1
+  },
+  "videomae_fenetres_par_minute": 10.2
+}

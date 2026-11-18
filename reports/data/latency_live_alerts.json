@@ -1,0 +1,58 @@
+{
+  "n": 7,
+  "median_s": 7.11,
+  "min_s": 7.08,
+  "max_s": 7.41,
+  "alertes": [
+    {
+      "id": "4XgZVQ",
+      "type": "chute",
+      "score": 0.86,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.08
+    },
+    {
+      "id": "pSxRdM",
+      "type": "chute",
+      "score": 0.89,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.08
+    },
+    {
+      "id": "EfnJTc",
+      "type": "chute",
+      "score": 0.85,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.1
+    },
+    {
+      "id": "ZanaBy",
+      "type": "chute",
+      "score": 0.89,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.11
+    },
+    {
+      "id": "wEkZm8",
+      "type": "chute",
+      "score": 0.91,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.11
+    },
+    {
+      "id": "Lq4kcQ",
+      "type": "chute",
+      "score": 0.88,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.14
+    },
+    {
+      "id": "S3niJS",
+      "type": "chute",
+      "score": 0.88,
+      "windowsConfirmed": 5,
+      "evenement_a_reception_s": 7.41
+    }
+  ],
+  "definition": "createdAt = debut estime de la chute (heure de l'alerte moins l'immobilite) ; receivedAt = reception par le backend"
+}

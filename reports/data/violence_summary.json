@@ -1,0 +1,72 @@
+{
+  "VideoMAE": {
+    "modele": "VideoMAE affiné",
+    "TP": 149,
+    "FP": 4,
+    "FN": 1,
+    "TN": 146,
+    "precision": 0.9739,
+    "rappel": 0.9933,
+    "specificite": 0.9733,
+    "exactitude": 0.9833,
+    "F1": 0.9835,
+    "AUC_ROC": 0.9978,
+    "AUC_PR": 0.9975,
+    "IC95_bootstrap": {
+      "precision": [
+        0.944,
+        0.994
+      ],
+      "rappel": [
+        0.978,
+        1.0
+      ],
+      "specificite": [
+        0.944,
+        0.994
+      ],
+      "F1": [
+        0.967,
+        0.997
+      ]
+    },
+    "Brier": 0.0138,
+    "heures_normales": 0.206,
+    "fausses_alertes_par_heure_de_clips": 19.4
+  },
+  "baseline": {
+    "modele": "Baseline mouvement",
+    "TP": 114,
+    "FP": 41,
+    "FN": 36,
+    "TN": 109,
+    "precision": 0.7355,
+    "rappel": 0.76,
+    "specificite": 0.7267,
+    "exactitude": 0.7433,
+    "F1": 0.7475,
+    "AUC_ROC": 0.7895,
+    "AUC_PR": 0.7611,
+    "IC95_bootstrap": {
+      "precision": [
+        0.667,
+        0.803
+      ],
+      "rappel": [
+        0.688,
+        0.825
+      ],
+      "specificite": [
+        0.654,
+        0.796
+      ],
+      "F1": [
+        0.69,
+        0.799
+      ]
+    },
+    "Brier": 0.2002,
+    "heures_normales": 0.206,
+    "fausses_alertes_par_heure_de_clips": 198.9
+  }
+}

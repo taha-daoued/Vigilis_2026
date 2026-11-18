@@ -1,0 +1,15 @@
+{
+  "fps_capture": 30.0,
+  "largeur": 640,
+  "hauteur": 480,
+  "backend": "MSMF",
+  "images_en_attente_apres_3s_sans_lire": 32,
+  "retard_max_estime_ms": 1067,
+  "read_ms_median_avec_traitement_300ms": 2.8,
+  "apres_correctif": {
+    "age_image_apres_pause_3s_ms": 33,
+    "age_median_avec_traitement_300ms_ms": 15,
+    "age_max_ms": 48,
+    "images_perimees_ecartees": 306
+  }
+}
