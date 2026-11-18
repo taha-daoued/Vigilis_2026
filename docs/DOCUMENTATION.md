@@ -136,7 +136,7 @@ Ne pas utiliser `--send` avec un fichier vidéo : ses chutes partiraient comme d
 | Zone | Commande | Résultat |
 |---|---|---|
 | Backend | `cd backend && venv\Scripts\python.exe -m pytest` | 63 réussis |
-| Service IA | `cd ai && venv\Scripts\python.exe -m pytest` | 80 réussis |
+| Service IA | `cd ai && venv\Scripts\python.exe -m pytest` | 107 réussis |
 | Frontend | `cd web && npm test` | 34 réussis |
 | Règles Firestore | `cd web && npm run test:rules` | 14 réussis (émulateur) |
 
