@@ -1,0 +1,19 @@
+{
+  "tag": "E",
+  "split": "val (sous-ensemble équilibré)",
+  "n": 80,
+  "weights": "data/runs/E/best.pt",
+  "threshold": 0.5,
+  "all": {
+    "tp": 40,
+    "fp": 0,
+    "fn": 0,
+    "tn": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "specificity": 1.0,
+    "f1": 1.0,
+    "auc": 1.0
+  },
+  "seconds": 439
+}

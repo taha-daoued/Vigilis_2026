@@ -42,7 +42,7 @@ est quasi instantanée, mais elle confond fortement « beaucoup de mouvement » 
 ## Essai en direct sur webcam (17/11/2026, un seul essai de 48 s)
 Deux personnes dans un couloir : discussion, mains posées sur l'épaule, poussées légères et jeu de bras, **sans contact
 violent**. Relevé fait sur l'enregistrement d'écran de la fenêtre (probabilité affichée toutes les 2 s) :
-- probabilité de violence : **0,01 à 0,05** pendant 30 s, puis **0,26** de 34 s à la fin (fenêtre contenant les poussées) ;
+- probabilité de violence : **0,01 à 0,05** pendant 30 s, puis **0,26** de 34 s à la fin (lecture à l'écran ; **rejouée hors ligne le 22/11/2026, le maximum est 0,498**, juste sous le seuil) (fenêtre contenant les poussées) ;
 - **jamais au-dessus du seuil de 0,5 : aucune alerte** envoyée (aucune nouvelle ligne dans Firestore) ;
 - la valeur affichée ne change que toutes les 12 à 16 s environ (contre 7 s mesurées seules) : la pose et la violence se
   partagent le processeur.
@@ -75,6 +75,52 @@ Pas d'étiquette par seconde : lecture visuelle de l'auteur du test (voleur qui 
   cadre large) : ambigu, ce n'est pas une chute accidentelle.
 - Lecture : sur des images de vidéosurveillance ressemblant à RLVS, le modèle réagit bien ; c'est cohérent avec l'hypothèse de l'écart de domaine
   (échec sur la scène jouée en intérieur). Un seul extrait montés, **pas une mesure**.
+
+## Amélioration hors RLVS : réentraînement sur RLVS + AIRTLab (22/11/2026)
+Objectif : réduire les fausses alertes et l'écart de domaine hors RLVS. Détail du protocole : `docs/ENTRAINEMENT_VIOLENCE.md` et
+`docs/DONNEES_VIOLENCE_ETAPE2.md`. **Aucun clip personnel** : données = RLVS (train) + AIRTLab (acteurs, négatifs difficiles :
+câlins, saluts, sauts ; 350 clips, licence recherche et enseignement, Bianculli et al., Data in Brief, 2020), découpé par événement
+(2 caméras ensemble) : train 230 / val 50 / test 70 clips. Entraînement sur Kaggle (GPU), 5 expériences : A (référence, modèle actuel),
+B (RLVS + AIRTLab, miroir), C (+ négatifs difficiles x3), D (+ augmentations), E (+ gel et régularisation).
+
+**Défaut de ma validation, à connaître** : la validation RLVS pendant l'entraînement prenait les 100 premières lignes d'un fichier trié,
+**toutes non violentes** : le F1 RLVS affiché valait 0 et l'époque retenue a été choisie sur AIRTLab validation seul. Corrigé
+(`balanced_subset`, testé) ; A à E ont été re-mesurés en local sur des validations équilibrées. Les journaux d'entraînement Kaggle ne sont pas à citer.
+
+**Validation (seuil 0,5, aucun test lu)**
+| Modèle | RLVS val (80) rappel / spéc. | AIRTLab val (50) rappel / spéc. | F1 AIRTLab | AUC AIRTLab |
+|---|---|---|---|---|
+| A (référence) | 1,00 / 1,00 | 0,87 / 0,35 | 0,754 | 0,768 |
+| **B** | 1,00 / 0,975 | 0,93 / 0,70 | 0,875 | 0,917 |
+| C | 1,00 / 1,00 | 0,80 / 0,70 | 0,800 | 0,852 |
+| D | 1,00 / 1,00 | 0,77 / 0,65 | 0,767 | 0,817 |
+| E | 1,00 / 1,00 | 0,73 / 0,65 | 0,746 | 0,832 |
+B est le meilleur ; les augmentations (D) et le gel (E) n'apportent rien ici. 50 clips = 25 événements : écarts de 2-3 clips dans le bruit.
+
+**Test, une seule mesure par modèle (seuil 0,5)**
+| Jeu | Modèle | Rappel | Spécificité | Précision | F1 | AUC |
+|---|---|---|---|---|---|---|
+| RLVS test (300) | A | 0,993 (149/150) | 0,973 (4 FP) | 0,974 | 0,984 | n.c. |
+| RLVS test (300) | B | 1,000 (150/150) | 0,973 (4 FP) | 0,974 | 0,987 | n.c. |
+| AIRTLab test (70) | A | 0,86 (43/50) | 0,40 (12 FP/20) | 0,78 | 0,819 | 0,684 |
+| AIRTLab test (70) | B | 0,98 (49/50) | 0,40 (12 FP/20) | 0,80 | 0,883 | 0,912 |
+IC95 bootstrap par événement (AIRTLab test) : rappel A [0,73 ; 0,96], B [0,93 ; 1,00], différence B-A [+0,02 ; +0,25] ; AUC A [0,49 ; 0,87],
+B [0,82 ; 0,98], différence [+0,08 ; +0,39] ; F1 A [0,69 ; 0,91], B [0,79 ; 0,96], différence [-0,02 ; +0,16] (non significative) ;
+spécificité A [0,14 ; 0,70], B [0,13 ; 0,69], différence [-0,43 ; +0,36].
+Pour mesurer B sur RLVS test, le témoin de verrouillage a été contourné (`--force`) : seconde lecture du test, mais d'un autre modèle, une fois chacun.
+Résultats : `reports/data/airtlab_test_{A,B}.json`, `ai/data/rlvs/test_done_B.json`.
+
+**Lecture honnête** : B détecte mieux la violence jouée (rappel et AUC en hausse, sans régression RLVS) mais **ne distingue pas mieux le normal** :
+la spécificité reste à 0,40 sur le test (câlins 5/8, saluts 5/8, sauts 4/4, gestes de mains 2/4, tapes dans la main 2/2). La spécificité de 0,70
+vue en validation ne s'est pas confirmée. Le défaut visé (mouvement rapproché pris pour de la violence) n'est donc **pas corrigé**.
+
+**Seuil (validation uniquement, RLVS 80 + AIRTLab 50)** : pour B, 0,9 donne RLVS rappel 0,975 / spéc. 1,00 et AIRTLab rappel 0,87 / spéc. 0,85 ; 0,8 donne
+1,00 / 1,00 et 0,87 / 0,80 ; 0,5 donne 1,00 / 0,975 et 0,93 / 0,70. Recommandation : 0,9 (compromis), choix bruité à 1-2 clips près.
+Seuil **non appliqué** au test ni au modèle déployé. Règle 1/2/3 fenêtres et calibration : **non mesurées** (pas de flux continu étiqueté en validation).
+
+**Limites** : 20 négatifs AIRTLab (10 événements) ; acteurs et scènes communs aux jeux AIRTLab (test non indépendant des personnes) ; 2 positions de caméra ;
+pas de négatifs « entrée en courant » ; fausses alertes par heure non calculées ; les 3 vidéos de démonstration n'ont pas été rejouées avec B ;
+le modèle déployé (`models/videomae_best.pt`) est inchangé (A).
 
 ## Limites
 - RLVS est facile et très homogène (vidéos de rue, de téléphone, de caméra). Un F1 de 0,98 est proche de la validation : il

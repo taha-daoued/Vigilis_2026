@@ -1,0 +1,99 @@
+{
+  "tag": "A",
+  "split": "test",
+  "weights": "models/videomae_best.pt",
+  "threshold": 0.5,
+  "n": 70,
+  "all": {
+    "tp": 43,
+    "fp": 12,
+    "fn": 7,
+    "tn": 8,
+    "precision": 0.7818,
+    "recall": 0.86,
+    "specificity": 0.4,
+    "f1": 0.819,
+    "auc": 0.684
+  },
+  "seconds": 588,
+  "cam1": {
+    "tp": 21,
+    "fp": 7,
+    "fn": 4,
+    "tn": 3,
+    "precision": 0.75,
+    "recall": 0.84,
+    "specificity": 0.3,
+    "f1": 0.7925,
+    "auc": 0.632
+  },
+  "cam2": {
+    "tp": 22,
+    "fp": 5,
+    "fn": 3,
+    "tn": 5,
+    "precision": 0.8148,
+    "recall": 0.88,
+    "specificity": 0.5,
+    "f1": 0.8462,
+    "auc": 0.732
+  },
+  "par_action": {
+    "non-violent:greet": {
+      "n": 8,
+      "detectes_ou_alertes": 5
+    },
+    "non-violent:handgestures": {
+      "n": 4,
+      "detectes_ou_alertes": 0
+    },
+    "non-violent:highfive": {
+      "n": 2,
+      "detectes_ou_alertes": 2
+    },
+    "non-violent:hug": {
+      "n": 8,
+      "detectes_ou_alertes": 7
+    },
+    "non-violent:jump": {
+      "n": 4,
+      "detectes_ou_alertes": 4
+    },
+    "violent:choke": {
+      "n": 10,
+      "detectes_ou_alertes": 10
+    },
+    "violent:club": {
+      "n": 28,
+      "detectes_ou_alertes": 27
+    },
+    "violent:fight": {
+      "n": 20,
+      "detectes_ou_alertes": 19
+    },
+    "violent:gunshot": {
+      "n": 6,
+      "detectes_ou_alertes": 6
+    },
+    "violent:kick": {
+      "n": 8,
+      "detectes_ou_alertes": 6
+    },
+    "violent:punch": {
+      "n": 4,
+      "detectes_ou_alertes": 2
+    },
+    "violent:push": {
+      "n": 10,
+      "detectes_ou_alertes": 9
+    },
+    "violent:slap": {
+      "n": 2,
+      "detectes_ou_alertes": 0
+    },
+    "violent:stab": {
+      "n": 10,
+      "detectes_ou_alertes": 10
+    }
+  }
+}
