@@ -1,6 +1,6 @@
 // Types partagés. Alignés sur le futur backend FastAPI (V2) : ne pas les changer sans mettre à jour le contrat.
 
-export type IncidentType = 'violence' | 'chute' | 'sos' | 'vol'
+export type IncidentType = 'violence' | 'chute' | 'sos' | 'vol' | 'incendie'
 export type IncidentStatus = 'nouveau' | 'en_cours' | 'cloture'
 export type Resolution = 'confirme' | 'fausse_alerte'
 export type Role = 'user' | 'admin'

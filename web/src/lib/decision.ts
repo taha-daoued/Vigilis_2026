@@ -7,6 +7,7 @@ export const THRESHOLDS: Record<Exclude<IncidentType, 'sos'>, number> = {
   violence: 0.7,
   chute: 0.7,
   vol: 0.5, // module expérimental : seuil plus bas
+  incendie: 0.5, // valeur de démonstration ; le service IA applique feu >= 0,5 et fumée >= 0,7 (docs/INCENDIE.md)
 }
 export const REQUIRED_WINDOWS = 3
 

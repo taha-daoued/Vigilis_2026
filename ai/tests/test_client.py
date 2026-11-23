@@ -134,3 +134,15 @@ def test_config_reads_file_and_environment_wins(tmp_path):
 def test_config_rejects_invalid_values(tmp_path, bad):
     with pytest.raises(ConfigError):
         load_config(tmp_path / "absent.env", environ={"VIGILIS_API_KEY": "k", **bad})
+
+
+def test_fire_body_matches_the_backend_contract():
+    from vigilis_ai.client import build_fire_body
+    from vigilis_ai.fire import FireEvent
+    b = build_fire_body(FireEvent("fire", 0.72, 6, 8.0), CFG, NOW)
+    assert set(b) == ALLOWED and b["type"] == "incendie" and b["cameraId"] == "cam-1"
+    assert b["position"] == {"lat": 6.5244, "lng": 3.3792} and 0 <= b["score"] <= 1 and b["windowsConfirmed"] == 6
+    assert b["detectedAt"] == "2026-11-16T11:59:52Z"   # début de la persistance = maintenant - durée
+    assert 1 <= len(b["description"]) <= 300 and "Flamme" in b["description"]
+    smoke = build_fire_body(FireEvent("smoke", 0.8, 5, 4.0), CFG, NOW)
+    assert "Fumée" in smoke["description"]

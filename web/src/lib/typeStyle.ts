@@ -5,14 +5,16 @@ export const TYPE_COLOR: Record<IncidentType, string> = {
   chute: '#bf8a00',
   sos: '#7c3aed',
   vol: '#0d9488',
+  incendie: '#c2410c',
 }
 
-/** Forme propre à chaque type : triangle, carré, cercle, losange. */
+/** Forme propre à chaque type : triangle, carré, cercle, losange, pentagone (incendie). */
 export const TYPE_SHAPE: Record<IncidentType, string> = {
   violence: '50,6 94,90 6,90',
   chute: '10,10 90,10 90,90 10,90',
   sos: '',
   vol: '50,4 96,50 50,96 4,50',
+  incendie: '50,4 92,34 76,92 24,92 8,34', // pentagone
 }
-export const TYPE_GLYPH: Record<IncidentType, string> = { violence: '!', chute: '↓', sos: 'S', vol: '?' }
+export const TYPE_GLYPH: Record<IncidentType, string> = { violence: '!', chute: '↓', sos: 'S', vol: '?', incendie: 'F' }
 

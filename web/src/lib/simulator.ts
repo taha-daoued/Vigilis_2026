@@ -21,6 +21,10 @@ const DESCRIPTIONS: Record<Scenario, string[]> = {
     'Geste suspect près des rayonnages (module expérimental, à vérifier).',
     'Objet possiblement dissimulé (module expérimental, non confirmé).',
   ],
+  incendie: [
+    "Flamme persistante détectée par le modèle d'incendie. À vérifier par un opérateur.",
+    "Fumée persistante détectée (le brouillard peut l'imiter). À vérifier.",
+  ],
 }
 
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)]

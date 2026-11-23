@@ -27,7 +27,7 @@ class StatusUpdate(BaseModel):
 class DetectionRequest(BaseModel):
     """Corps envoyé par le service IA (jamais par un navigateur) : seulement ce que la caméra sait."""
     model_config = ConfigDict(extra="forbid")
-    type: Literal["violence", "chute", "vol"]  # le SOS ne passe pas par ici
+    type: Literal["violence", "chute", "vol", "incendie"]  # le SOS ne passe pas par ici
     score: float = Field(ge=0, le=1, allow_inf_nan=False)
     position: LatLng  # position de la caméra
     camera_id: str = Field(alias="cameraId", min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$")

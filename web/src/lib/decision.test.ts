@@ -19,3 +19,11 @@ describe('moteur de décision (seuil + fenêtres consécutives)', () => {
     expect(evaluateWindows([0.7, 0.7, 0.7], 0.7).triggered).toBe(true)
   })
 })
+
+describe('type incendie', () => {
+  it('a un seuil de démonstration et se déclenche après les fenêtres requises', () => {
+    expect(THRESHOLDS.incendie).toBe(0.5)
+    expect(evaluateWindows([0.6, 0.6, 0.6], THRESHOLDS.incendie).triggered).toBe(true)
+    expect(evaluateWindows([0.6, 0.4, 0.6], THRESHOLDS.incendie).triggered).toBe(false)
+  })
+})

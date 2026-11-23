@@ -16,7 +16,7 @@ export function heatmap(incidents: Incident[]): number[][] {
 }
 
 export function countByType(incidents: Incident[]): Record<IncidentType, number> {
-  const out: Record<IncidentType, number> = { violence: 0, chute: 0, sos: 0, vol: 0 }
+  const out: Record<IncidentType, number> = { violence: 0, chute: 0, sos: 0, vol: 0, incendie: 0 }
   incidents.forEach((i) => out[i.type]++)
   return out
 }

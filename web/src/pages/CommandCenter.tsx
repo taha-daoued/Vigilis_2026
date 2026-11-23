@@ -19,6 +19,7 @@ const SCENARIOS: { type: Scenario; label: string }[] = [
   { type: 'violence', label: 'Violence' },
   { type: 'chute', label: 'Chute' },
   { type: 'vol', label: 'Vol (expérimental)' },
+  { type: 'incendie', label: 'Incendie' },
 ]
 
 export function CommandCenter() {

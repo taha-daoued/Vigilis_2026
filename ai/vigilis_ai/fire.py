@@ -107,3 +107,46 @@ class FireDecision:
                 return None
         score = round(sum(d.conf for _, d in hits) / len(hits), 2)
         return FireEvent(kind, score, len(hits), round(hits[-1][0] - hits[0][0], 2))
+
+
+# --- Moniteur caméra : analyse à cadence réduite (le feu évolue lentement) ---
+
+class FireMonitor:
+    """Reçoit les images de la caméra, en analyse une toutes les 1/`fps` secondes avec `predict`, applique la règle de persistance."""
+
+    def __init__(self, predict, prm: FireParams | None = None, fps: float = 1.0):
+        """`predict(image_bgr)` -> liste de Detection (boîtes normalisées)."""
+        self.prm = prm or FireParams()
+        self.decision = FireDecision(self.prm)
+        self._predict = predict
+        self._period = 1.0 / fps
+        self._last = -1e18
+        self.last_dets: list[Detection] = []     # dernières détections (affichage)
+        self.frames_done = 0
+
+    def push(self, frame, now: float) -> list[FireEvent]:
+        """À appeler à chaque image de la caméra ; l'analyse n'a lieu que si la période est écoulée. Un échec du modèle n'arrête jamais la caméra."""
+        if now - self._last < self._period:
+            return []
+        self._last = now
+        try:
+            self.last_dets = list(self._predict(frame))
+        except Exception:
+            self.last_dets = []
+        self.frames_done += 1
+        ev = self.decision.update(self.last_dets, now)
+        return [ev] if ev else []
+
+
+def make_predictor(weights_path: str, imgsz: int = 640, conf_floor: float = 0.25):
+    """Fonction `predict(frame)` prête pour FireMonitor (ultralytics chargé seulement ici). Classes : 0 = fumée, 1 = feu."""
+    from ultralytics import YOLO
+    model = YOLO(weights_path)
+    names = {0: "smoke", 1: "fire"}
+
+    def predict(frame):
+        h, w = frame.shape[:2]
+        r = model.predict(frame, imgsz=imgsz, conf=conf_floor, device="cpu", verbose=False)[0]
+        return [Detection(names[int(c)], float(cf), (b[0] / w, b[1] / h, b[2] / w, b[3] / h))
+                for c, cf, b in zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist())]
+    return predict

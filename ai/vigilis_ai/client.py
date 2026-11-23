@@ -14,6 +14,7 @@ import httpx
 
 from vigilis_ai.config import Config
 from vigilis_ai.fall import FallEvent
+from vigilis_ai.fire import FireEvent
 from vigilis_ai.violence import ViolenceEvent
 
 log = logging.getLogger("vigilis_ai.client")
@@ -103,3 +104,19 @@ class Sender:
             pass  # le fil est déjà occupé : il s'arrêtera avec le programme (fil démon)
         self._thread.join(timeout)
         self._http.close()
+
+
+def build_fire_body(event: FireEvent, cfg: Config, now: datetime | None = None) -> dict:
+    """Corps de POST /incidents pour un incendie. L'heure de l'événement est le début de la persistance (maintenant - durée)."""
+    now = now or datetime.now(timezone.utc)
+    what = "Flamme" if event.kind == "fire" else "Fumée"
+    return {
+        "type": "incendie",
+        "score": event.score,
+        "position": {"lat": cfg.camera_lat, "lng": cfg.camera_lng},
+        "cameraId": cfg.camera_id,
+        "description": (f"{what} détectée par le modèle d'incendie : {event.hits} détections sur {int(event.span_s)} s "
+                        f"(confiance moyenne {event.score:.2f}). À vérifier par un opérateur."),
+        "windowsConfirmed": max(1, event.hits),
+        "detectedAt": (now - timedelta(seconds=event.span_s)).isoformat().replace("+00:00", "Z"),
+    }

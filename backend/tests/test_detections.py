@@ -66,8 +66,25 @@ def test_theft_is_flagged_experimental(ctx):
     assert repo.alerts[r.json()["id"]]["experimental"] is True
 
 
+def test_incendie_is_accepted_and_not_experimental(ctx):
+    client, repo = ctx
+    r = client.post("/incidents", json={**BODY, "type": "incendie", "score": 0.8, "description": "Flamme persistante"}, headers=KEY)
+    assert r.status_code == 201
+    a = repo.alerts[r.json()["id"]]
+    assert a["type"] == "incendie" and a["source"] == "camera" and "experimental" not in a
+
+
+def test_incendie_duplicate_within_30s_returns_same_alert(ctx):
+    client, repo = ctx
+    body = {**BODY, "type": "incendie", "score": 0.8}
+    first = client.post("/incidents", json=body, headers=KEY).json()
+    second = client.post("/incidents", json=body, headers=KEY)
+    assert second.status_code == 200 and second.json()["duplicate"] is True and second.json()["id"] == first["id"]
+    assert len(repo.alerts) == 1
+
+
 @pytest.mark.parametrize("change", [
-    {"type": "sos"}, {"type": "autre"}, {"score": 1.5}, {"score": -0.1}, {"windowsConfirmed": 0},
+    {"type": "sos"}, {"type": "autre"}, {"type": "accident"}, {"score": 1.5}, {"score": -0.1}, {"windowsConfirmed": 0},
     {"cameraId": "cam 1"}, {"cameraId": "../x"}, {"cameraId": ""}, {"description": ""}, {"description": "x" * 301},
     {"position": {"lat": 120, "lng": 0}}, {"status": "cloture"}, {"userId": "u1"}, {"assignedTo": "a"},
 ])

@@ -92,3 +92,29 @@ def test_iou_cas_limites():
     assert iou(ZONE, ZONE) == 1.0
     assert iou((0, 0, 0.1, 0.1), (0.5, 0.5, 0.6, 0.6)) == 0.0
     assert iou((0, 0, 0, 0), (0, 0, 0, 0)) == 0.0
+
+
+# --- FireMonitor ---
+
+def test_moniteur_respecte_la_cadence_et_alerte_apres_persistance():
+    from vigilis_ai.fire import FireMonitor
+    appels = []
+
+    def faux_modele(frame):
+        appels.append(1)
+        return [fire(0.9)]
+    mon = FireMonitor(faux_modele, FireParams(min_hits=3, min_span_s=1), fps=1.0)
+    events = []
+    for i in range(50):                       # 5 s d'images à 10 images/s
+        events += mon.push(None, i * 0.1)
+    assert len(appels) == 5                   # une analyse par seconde seulement
+    assert len(events) == 1 and events[0].kind == "fire"
+
+
+def test_moniteur_survit_a_un_echec_du_modele():
+    from vigilis_ai.fire import FireMonitor
+
+    def casse(frame):
+        raise RuntimeError("modèle indisponible")
+    mon = FireMonitor(casse, fps=1.0)
+    assert mon.push(None, 0.0) == [] and mon.last_dets == [] and mon.frames_done == 1

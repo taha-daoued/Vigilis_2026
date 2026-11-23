@@ -16,6 +16,7 @@
   --color-chute: #bf8a00;
   --color-sos: #7c3aed;
   --color-vol: #0d9488;
+  --color-incendie: #c2410c;
 }
 
 /* Jetons sémantiques : clair par défaut (PWA utilisateur), sombre pour la supervision */

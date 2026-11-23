@@ -5,6 +5,7 @@ export const TYPE_LABEL: Record<IncidentType, string> = {
   chute: 'Chute / malaise',
   sos: 'SOS',
   vol: 'Vol',
+  incendie: 'Incendie',
 }
 
 export const STATUS_LABEL: Record<IncidentStatus, string> = {
