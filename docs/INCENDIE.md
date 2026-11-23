@@ -29,7 +29,7 @@ Valeurs par défaut non validées, à régler sur la **validation** uniquement.
 
 ## Intégration (23/11/2026)
 Type d'alerte `incendie` branché : backend (`DetectionRequest`, 3 tests), interface (type, libellé, couleur orange, pentagone, vignette, scénario de démonstration, 1 test),
-client IA (`build_fire_body`, option `--fire --send` de `view.py`, 1 test). **Non vérifié** : l'envoi réel vers Firestore et l'affichage dans le dashboard connecté.
+client IA (`build_fire_body`, option `--fire --send` de `view.py`, 1 test). **Vérifié une fois en direct (23/11/2026 19:48, enregistrement d'écran de 66 s, observation et non mesure)** : flamme de briquet devant la webcam, bannière « INCENDIE DETECTE » vers 21 s, alerte envoyée au backend puis écrite dans Firestore, marqueur d'incendie (pentagone) sur la carte du dashboard connecté vers 29 s, détail de l'incident, clôture par l'administrateur avec la résolution « Confirmé ». Un seul essai, une flamme de gros plan ; délai de l'ordre de 20 à 30 s ; l'alerte d'essai est dans le vrai Firestore (données d'essai).
 Priorité d'affichage de l'incendie par rapport au SOS et à la chute : **non décidée** (la file trie le SOS, puis le score, puis l'ancienneté).
 Essai webcam du 23/11/2026 (briquet devant la caméra, observation sans mesure) : boîtes « feu » de confiance 0,36 à 0,76, bannière après environ 25 s ; aucun seuil modifié à cause de ce clip.
 
