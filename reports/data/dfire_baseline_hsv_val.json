@@ -1,0 +1,18 @@
+{
+  "split": "val",
+  "n": 2600,
+  "positives_feu": 1180,
+  "auc": 0.6074,
+  "meilleur_seuil_f1": {
+    "thr": 0.0,
+    "tp": 1180,
+    "fp": 1420,
+    "fn": 0,
+    "tn": 0,
+    "recall": 1.0,
+    "precision": 0.4538,
+    "specificity": 0.0,
+    "f1": 0.6243
+  },
+  "note": "règle de couleur, feu seulement ; seuil choisi sur cette validation (optimiste)"
+}

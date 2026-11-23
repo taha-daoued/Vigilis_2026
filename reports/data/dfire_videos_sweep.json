@@ -1,0 +1,242 @@
+[
+  {
+    "conf": 0.25,
+    "min_hits": 1,
+    "window_s": 5.0,
+    "alertes": 10,
+    "videos_avec_alerte": 10,
+    "images_avec_detection": 90,
+    "images": 753,
+    "alertes_par_heure": 48.0
+  },
+  {
+    "conf": 0.25,
+    "min_hits": 1,
+    "window_s": 10.0,
+    "alertes": 10,
+    "videos_avec_alerte": 10,
+    "images_avec_detection": 90,
+    "images": 753,
+    "alertes_par_heure": 48.0
+  },
+  {
+    "conf": 0.25,
+    "min_hits": 3,
+    "window_s": 5.0,
+    "alertes": 8,
+    "videos_avec_alerte": 8,
+    "images_avec_detection": 90,
+    "images": 753,
+    "alertes_par_heure": 38.4
+  },
+  {
+    "conf": 0.25,
+    "min_hits": 3,
+    "window_s": 10.0,
+    "alertes": 8,
+    "videos_avec_alerte": 8,
+    "images_avec_detection": 90,
+    "images": 753,
+    "alertes_par_heure": 38.4
+  },
+  {
+    "conf": 0.25,
+    "min_hits": 5,
+    "window_s": 5.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 90,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.25,
+    "min_hits": 5,
+    "window_s": 10.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 90,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.3,
+    "min_hits": 1,
+    "window_s": 5.0,
+    "alertes": 9,
+    "videos_avec_alerte": 9,
+    "images_avec_detection": 84,
+    "images": 753,
+    "alertes_par_heure": 43.2
+  },
+  {
+    "conf": 0.3,
+    "min_hits": 1,
+    "window_s": 10.0,
+    "alertes": 9,
+    "videos_avec_alerte": 9,
+    "images_avec_detection": 84,
+    "images": 753,
+    "alertes_par_heure": 43.2
+  },
+  {
+    "conf": 0.3,
+    "min_hits": 3,
+    "window_s": 5.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 84,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.3,
+    "min_hits": 3,
+    "window_s": 10.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 84,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.3,
+    "min_hits": 5,
+    "window_s": 5.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 84,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.3,
+    "min_hits": 5,
+    "window_s": 10.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 84,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.4,
+    "min_hits": 1,
+    "window_s": 5.0,
+    "alertes": 7,
+    "videos_avec_alerte": 7,
+    "images_avec_detection": 64,
+    "images": 753,
+    "alertes_par_heure": 33.6
+  },
+  {
+    "conf": 0.4,
+    "min_hits": 1,
+    "window_s": 10.0,
+    "alertes": 7,
+    "videos_avec_alerte": 7,
+    "images_avec_detection": 64,
+    "images": 753,
+    "alertes_par_heure": 33.6
+  },
+  {
+    "conf": 0.4,
+    "min_hits": 3,
+    "window_s": 5.0,
+    "alertes": 5,
+    "videos_avec_alerte": 5,
+    "images_avec_detection": 64,
+    "images": 753,
+    "alertes_par_heure": 24.0
+  },
+  {
+    "conf": 0.4,
+    "min_hits": 3,
+    "window_s": 10.0,
+    "alertes": 5,
+    "videos_avec_alerte": 5,
+    "images_avec_detection": 64,
+    "images": 753,
+    "alertes_par_heure": 24.0
+  },
+  {
+    "conf": 0.4,
+    "min_hits": 5,
+    "window_s": 5.0,
+    "alertes": 5,
+    "videos_avec_alerte": 5,
+    "images_avec_detection": 64,
+    "images": 753,
+    "alertes_par_heure": 24.0
+  },
+  {
+    "conf": 0.4,
+    "min_hits": 5,
+    "window_s": 10.0,
+    "alertes": 5,
+    "videos_avec_alerte": 5,
+    "images_avec_detection": 64,
+    "images": 753,
+    "alertes_par_heure": 24.0
+  },
+  {
+    "conf": 0.5,
+    "min_hits": 1,
+    "window_s": 5.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 45,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.5,
+    "min_hits": 1,
+    "window_s": 10.0,
+    "alertes": 6,
+    "videos_avec_alerte": 6,
+    "images_avec_detection": 45,
+    "images": 753,
+    "alertes_par_heure": 28.8
+  },
+  {
+    "conf": 0.5,
+    "min_hits": 3,
+    "window_s": 5.0,
+    "alertes": 3,
+    "videos_avec_alerte": 3,
+    "images_avec_detection": 45,
+    "images": 753,
+    "alertes_par_heure": 14.4
+  },
+  {
+    "conf": 0.5,
+    "min_hits": 3,
+    "window_s": 10.0,
+    "alertes": 3,
+    "videos_avec_alerte": 3,
+    "images_avec_detection": 45,
+    "images": 753,
+    "alertes_par_heure": 14.4
+  },
+  {
+    "conf": 0.5,
+    "min_hits": 5,
+    "window_s": 5.0,
+    "alertes": 2,
+    "videos_avec_alerte": 2,
+    "images_avec_detection": 45,
+    "images": 753,
+    "alertes_par_heure": 9.6
+  },
+  {
+    "conf": 0.5,
+    "min_hits": 5,
+    "window_s": 10.0,
+    "alertes": 3,
+    "videos_avec_alerte": 3,
+    "images_avec_detection": 45,
+    "images": 753,
+    "alertes_par_heure": 14.4
+  }
+]

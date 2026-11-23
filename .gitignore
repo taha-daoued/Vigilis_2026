@@ -27,3 +27,8 @@ rules-run.log
 
 # .env.http : mode et URL locale seulement, aucun secret
 !web/.env.http
+
+# rapport de PFE : jamais commite (consigne de l utilisateur)
+rapport_vigilis/
+rapport_pfe/
+ai/runs/

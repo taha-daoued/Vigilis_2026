@@ -1,0 +1,63 @@
+{
+  "tag": "s",
+  "split": "val",
+  "weights": "runs/fire/yolo_s/best.pt",
+  "n": 2600,
+  "conf": 0.4,
+  "imgsz": 640,
+  "temps_par_image_ms_cpu": 164.6,
+  "feu": {
+    "thr": 0.4,
+    "tp": 1081,
+    "fp": 16,
+    "fn": 99,
+    "tn": 1404,
+    "recall": 0.9161,
+    "precision": 0.9854,
+    "specificity": 0.9887,
+    "f1": 0.9495,
+    "auc": 0.9935,
+    "recall_ic95": [
+      0.8989,
+      0.9306
+    ],
+    "specificity_ic95": [
+      0.9818,
+      0.9931
+    ]
+  },
+  "fumee": {
+    "thr": 0.4,
+    "tp": 807,
+    "fp": 77,
+    "fn": 240,
+    "tn": 1476,
+    "recall": 0.7708,
+    "precision": 0.9129,
+    "specificity": 0.9504,
+    "f1": 0.8358,
+    "auc": 0.9544,
+    "recall_ic95": [
+      0.7443,
+      0.7952
+    ],
+    "specificity_ic95": [
+      0.9385,
+      0.9601
+    ]
+  },
+  "feu_ou_fumee": {
+    "thr": 0.4,
+    "tp": 1328,
+    "fp": 16,
+    "fn": 70,
+    "tn": 1186,
+    "recall": 0.9499,
+    "precision": 0.9881,
+    "specificity": 0.9867,
+    "f1": 0.9686,
+    "auc": 0.9917
+  },
+  "map50": 0.7544,
+  "map50_95": 0.432
+}
