@@ -1,4 +1,6 @@
 """POST /sos : voie directe, sans IA. Le serveur décide de tout sauf de la position."""
+import os
+import threading
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, status
@@ -7,14 +9,39 @@ from fastapi.responses import JSONResponse
 from app.auth import CurrentUser, require_user
 from app.config import Settings, get_settings
 from app.models import SosRequest
+from app.cache import CachedRepository, FirestoreChangeSource
 from app.repository import AlertRepository, FirestoreRepository
 
 router = APIRouter()
 DEDUP_WINDOW = timedelta(seconds=60)  # un double appui n'envoie pas deux alertes
 
 
+_shared: AlertRepository | None = None
+_shared_lock = threading.Lock()
+
+
 def get_repository(settings: Settings = Depends(get_settings)) -> AlertRepository:
-    return FirestoreRepository(settings)
+    """Un seul dépôt pour tout le processus : la copie en mémoire (voir app/cache.py) est partagée par les requêtes.
+
+    ALERTS_CACHE=off (variable d'environnement) désactive la copie et revient aux lectures directes.
+    """
+    global _shared
+    if os.environ.get("ALERTS_CACHE", "on").lower() == "off":
+        return FirestoreRepository(settings)
+    with _shared_lock:
+        if _shared is None:
+            _shared = CachedRepository(FirestoreRepository(settings), FirestoreChangeSource(settings))
+        return _shared
+
+
+def warm_up_repository() -> None:
+    """Charge la copie en mémoire dès le démarrage ; sans effet si elle est désactivée ou si Firebase n'est pas joignable."""
+    try:
+        repo = get_repository(get_settings())
+        if isinstance(repo, CachedRepository):
+            repo._ready()
+    except Exception:  # noqa: BLE001 : le démarrage du serveur ne doit jamais échouer à cause de cela
+        pass
 
 
 def build_description(body: SosRequest) -> str:

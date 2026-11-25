@@ -1,0 +1,175 @@
+{
+  "A": {
+    "temperature": 1.528,
+    "seuil_0_9_apres_calibration": 0.808,
+    "jeux": {
+      "Validation (ajustement)": {
+        "avant": {
+          "n": 130,
+          "nll": 0.3012,
+          "brier": 0.0948,
+          "ece": 0.0749,
+          "auc": 0.959
+        },
+        "apres": {
+          "n": 130,
+          "nll": 0.2753,
+          "brier": 0.0886,
+          "ece": 0.0719,
+          "auc": 0.959
+        }
+      },
+      "RLVS validation": {
+        "avant": {
+          "n": 80,
+          "nll": 0.0287,
+          "brier": 0.0057,
+          "ece": 0.025,
+          "auc": 1.0
+        },
+        "apres": {
+          "n": 80,
+          "nll": 0.0582,
+          "brier": 0.0098,
+          "ece": 0.0518,
+          "auc": 1.0
+        }
+      },
+      "AIRTLab validation": {
+        "avant": {
+          "n": 50,
+          "nll": 0.7372,
+          "brier": 0.2373,
+          "ece": 0.2295,
+          "auc": 0.7683
+        },
+        "apres": {
+          "n": 50,
+          "nll": 0.6226,
+          "brier": 0.2148,
+          "ece": 0.2008,
+          "auc": 0.7683
+        }
+      },
+      "RLVS test": {
+        "avant": {
+          "n": 300,
+          "nll": 0.0566,
+          "brier": 0.0138,
+          "ece": 0.0189,
+          "auc": 0.9978
+        },
+        "apres": {
+          "n": 300,
+          "nll": 0.081,
+          "brier": 0.0169,
+          "ece": 0.0464,
+          "auc": 0.9978
+        }
+      },
+      "AIRTLab test": {
+        "avant": {
+          "n": 70,
+          "nll": 0.6692,
+          "brier": 0.2124,
+          "ece": 0.1492,
+          "auc": 0.684
+        },
+        "apres": {
+          "n": 70,
+          "nll": 0.5952,
+          "brier": 0.2005,
+          "ece": 0.1163,
+          "auc": 0.684
+        }
+      }
+    }
+  },
+  "B": {
+    "temperature": 1.418,
+    "seuil_0_9_apres_calibration": 0.825,
+    "jeux": {
+      "Validation (ajustement)": {
+        "avant": {
+          "n": 130,
+          "nll": 0.1944,
+          "brier": 0.0576,
+          "ece": 0.0728,
+          "auc": 0.9837
+        },
+        "apres": {
+          "n": 130,
+          "nll": 0.1791,
+          "brier": 0.054,
+          "ece": 0.0683,
+          "auc": 0.9837
+        }
+      },
+      "RLVS validation": {
+        "avant": {
+          "n": 80,
+          "nll": 0.0273,
+          "brier": 0.0079,
+          "ece": 0.0185,
+          "auc": 1.0
+        },
+        "apres": {
+          "n": 80,
+          "nll": 0.041,
+          "brier": 0.0082,
+          "ece": 0.0336,
+          "auc": 1.0
+        }
+      },
+      "AIRTLab validation": {
+        "avant": {
+          "n": 50,
+          "nll": 0.4618,
+          "brier": 0.1371,
+          "ece": 0.1695,
+          "auc": 0.9167
+        },
+        "apres": {
+          "n": 50,
+          "nll": 0.4001,
+          "brier": 0.1273,
+          "ece": 0.1453,
+          "auc": 0.9167
+        }
+      },
+      "RLVS test": {
+        "avant": {
+          "n": 300,
+          "nll": 0.0466,
+          "brier": 0.0109,
+          "ece": 0.0204,
+          "auc": 0.9986
+        },
+        "apres": {
+          "n": 300,
+          "nll": 0.0592,
+          "brier": 0.0125,
+          "ece": 0.035,
+          "auc": 0.9986
+        }
+      },
+      "AIRTLab test": {
+        "avant": {
+          "n": 70,
+          "nll": 0.4698,
+          "brier": 0.1392,
+          "ece": 0.1305,
+          "auc": 0.912
+        },
+        "apres": {
+          "n": 70,
+          "nll": 0.3971,
+          "brier": 0.128,
+          "ece": 0.1028,
+          "auc": 0.912
+        }
+      }
+    }
+  },
+  "remarque": "T ajusté sur la validation (130 clips). Les probabilités enregistrées sont arrondies à 3 ou 4 décimales et écrêtées à 1e-4 avant le logit. Les jeux de test servent de contrôle seulement."
+}

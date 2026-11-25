@@ -130,6 +130,26 @@ def test_config_reads_file_and_environment_wins(tmp_path):
     assert load_config(env, environ={"VIGILIS_API_KEY": "depuis-env"}).api_key == "depuis-env"
 
 
+@pytest.mark.parametrize("given,expected", [
+    ("http://localhost:8000", "http://127.0.0.1:8000"),
+    ("http://localhost:8000/", "http://127.0.0.1:8000"),
+    ("HTTP://LOCALHOST:8000", "HTTP://127.0.0.1:8000"),
+    ("http://localhost", "http://127.0.0.1"),
+    ("http://127.0.0.1:8000", "http://127.0.0.1:8000"),
+    ("https://api.example.com/localhost", "https://api.example.com/localhost"),
+    ("http://localhost.example.com:8000", "http://localhost.example.com:8000"),
+])
+def test_api_url_localhost_is_replaced_by_ipv4(given, expected):
+    """« localhost » coûte environ 2 s par nouvelle connexion sous Windows (essai d'IPv6 d'abord) : on l'évite."""
+    from vigilis_ai.config import normalize_api_url
+    assert normalize_api_url(given) == expected
+
+
+def test_default_api_url_avoids_localhost(tmp_path):
+    cfg = load_config(tmp_path / "absent.env", environ={"VIGILIS_API_KEY": "k"})
+    assert cfg.api_url == "http://127.0.0.1:8000"
+
+
 @pytest.mark.parametrize("bad", [{"CAMERA_ID": "cam 1"}, {"CAMERA_ID": "../x"}, {"CAMERA_LAT": "abc"}, {"CAMERA_LAT": "95"}, {"CAMERA_LNG": "-181"}])
 def test_config_rejects_invalid_values(tmp_path, bad):
     with pytest.raises(ConfigError):

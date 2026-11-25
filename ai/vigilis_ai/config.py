@@ -41,5 +41,15 @@ def load_config(env_path: Path | None = None, environ: dict | None = None) -> Co
     auto = (values.get("CAMERA_LOCATION") or "fixed").strip().lower()
     if auto not in ("fixed", "auto"):
         raise ConfigError("CAMERA_LOCATION doit valoir « fixed » (coordonnées de ai/.env) ou « auto » (position du PC).")
-    return Config((values.get("VIGILIS_API_URL") or "http://localhost:8000").rstrip("/"), api_key, camera_id, lat, lng,
+    return Config(normalize_api_url(values.get("VIGILIS_API_URL") or "http://localhost:8000"), api_key, camera_id, lat, lng,
                   auto == "auto")
+
+
+def normalize_api_url(url: str) -> str:
+    """Retire la barre finale et remplace le nom « localhost » par 127.0.0.1.
+
+    Sous Windows, ouvrir une connexion vers « localhost » essaie d'abord l'adresse IPv6 (::1), où le backend n'écoute pas :
+    mesuré sur ce poste, cela ajoute environ 2 s à chaque nouvelle connexion (2,4 s contre 0,36 s). Les alertes sont rares et
+    la connexion du client expire entre deux, donc chaque alerte paierait ces 2 s. L'adresse IPv4 explicite les évite.
+    """
+    return re.sub(r"^(https?://)localhost(?=[:/]|$)", r"\g<1>127.0.0.1", url.strip().rstrip("/"), flags=re.IGNORECASE)
