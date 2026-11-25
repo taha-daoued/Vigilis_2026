@@ -12,6 +12,7 @@ import queue
 import threading
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -20,6 +21,44 @@ BASE = "MCG-NJU/videomae-base-finetuned-kinetics"
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 N_FRAMES = 16
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    """Un modèle de violence sélectionnable : poids (chemin relatif au dossier ai/), seuil et origine du seuil."""
+    name: str
+    weights: str
+    threshold: float
+    description: str
+
+
+# A reste le modèle par défaut : B n'est utilisé que si on le demande (VIGILIS_VIOLENCE_MODEL=B ou --violence-variant B).
+# Le seuil 0,9 de B a été choisi sur la validation seulement (docs/EVALUATION_VIOLENCE.md) ; ses poids ne sont pas dans git (ai/data/).
+VIOLENCE_MODELS = {
+    "A": ModelSpec("A", "models/videomae_best.pt", 0.5, "RLVS seulement ; modèle déployé par défaut"),
+    "B": ModelSpec("B", "data/runs/B/best.pt", 0.9, "RLVS + AIRTLab ; seuil 0,9 choisi sur la validation"),
+}
+DEFAULT_VARIANT = "A"
+AI_DIR = Path(__file__).resolve().parent.parent
+
+
+def resolve_violence_model(variant: str | None = None, weights: str | None = None, threshold: float | None = None):
+    """Renvoie (variante, chemin des poids, seuil). `weights` et `threshold` explicites l'emportent sur la variante.
+
+    Lève ValueError si la variante est inconnue ou si le seuil n'est pas dans ]0 ; 1[, FileNotFoundError si les poids manquent.
+    """
+    name = (variant or DEFAULT_VARIANT).strip().upper()
+    if name not in VIOLENCE_MODELS:
+        raise ValueError(f"modèle de violence inconnu : {variant!r} (choix : {', '.join(VIOLENCE_MODELS)})")
+    spec = VIOLENCE_MODELS[name]
+    path = Path(weights) if weights else AI_DIR / spec.weights
+    thr = spec.threshold if threshold is None else float(threshold)
+    if not 0.0 < thr < 1.0:
+        raise ValueError(f"seuil de violence invalide : {thr} (attendu entre 0 et 1, exclus)")
+    if not path.is_file():
+        raise FileNotFoundError(f"poids du modèle de violence {name} introuvables : {path}. "
+                                "Les poids ne sont pas dans git : copiez-les à cet endroit ou passez --violence-model.")
+    return name, path, thr
 
 
 @dataclass(frozen=True)

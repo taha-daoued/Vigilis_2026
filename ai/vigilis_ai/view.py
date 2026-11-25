@@ -19,12 +19,12 @@ import cv2
 from vigilis_ai.capture import LatestFrameReader
 from vigilis_ai.client import Sender, build_fall_body, build_fire_body, build_violence_body
 from vigilis_ai.clock import FrameClock
-from vigilis_ai.config import ConfigError, load_config
+from vigilis_ai.config import ConfigError, load_config, violence_variant_from_env
 from vigilis_ai.location import apply_auto_location
 from vigilis_ai.fire import FireMonitor, FireParams, make_predictor as make_fire_predictor
 from vigilis_ai.fall import FallDetector, FallParams, extract_sample, tuned_params
 from vigilis_ai.pose import PoseEstimator, draw
-from vigilis_ai.violence import ViolenceMonitor, ViolenceParams, make_predictor
+from vigilis_ai.violence import ViolenceMonitor, ViolenceParams, make_predictor, resolve_violence_model
 
 
 def main() -> None:
@@ -37,7 +37,10 @@ def main() -> None:
     ap.add_argument("--confirm-s", type=float, default=10.0, help="immobilité exigée avant l'alerte (secondes)")
     ap.add_argument("--tuned", action="store_true", help="réglages figés sur GMDCSA24 (fall.TUNED), non validés sur vos vidéos")
     ap.add_argument("--violence", action="store_true", help="active la détection de violence (VideoMAE, ~7 s par fenêtre sur CPU)")
-    ap.add_argument("--violence-model", default="models/videomae_best.pt")
+    ap.add_argument("--violence-variant", choices=("A", "B"), default=None,
+                    help="modèle de violence : A (défaut, déployé) ou B (RLVS + AIRTLab, seuil 0,9) ; sinon VIGILIS_VIOLENCE_MODEL")
+    ap.add_argument("--violence-model", default=None, help="chemin des poids (remplace ceux de la variante)")
+    ap.add_argument("--violence-threshold", type=float, default=None, help="seuil de probabilité (remplace celui de la variante)")
     ap.add_argument("--violence-window-s", type=float, default=5.0, help="durée de scène analysée à chaque fenêtre")
     ap.add_argument("--violence-windows", type=int, default=2, help="fenêtres consécutives au-dessus du seuil avant l'alerte")
     ap.add_argument("--fire", action="store_true", help="active la détection d'incendie (YOLO, 1 image/s)")
@@ -72,9 +75,11 @@ def main() -> None:
     detector = FallDetector(make(confirm_s=args.confirm_s)) if args.fall else None
     monitor = None
     if args.violence:
-        print("Chargement du modèle de violence (quelques secondes)...")
-        prm = ViolenceParams(window_s=args.violence_window_s, consecutive=args.violence_windows)
-        monitor = ViolenceMonitor(make_predictor(args.violence_model), prm)
+        variant, weights, threshold = resolve_violence_model(args.violence_variant or violence_variant_from_env(),
+                                                             args.violence_model, args.violence_threshold)
+        print(f"Chargement du modèle de violence {variant} (seuil {threshold}, quelques secondes)...")
+        prm = ViolenceParams(window_s=args.violence_window_s, threshold=threshold, consecutive=args.violence_windows)
+        monitor = ViolenceMonitor(make_predictor(str(weights)), prm)
     fire_mon = None
     if args.fire:
         print("Chargement du modèle d'incendie...")

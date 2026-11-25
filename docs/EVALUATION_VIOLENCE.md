@@ -152,6 +152,44 @@ alertes de la validation, pas un effet de la calibration.
 poolée. Elle est conservée comme **diagnostic** (le modèle est trop sûr de lui hors domaine) et le module reste disponible pour afficher une probabilité plus honnête.
 Commande : `cd ai ; python evaluation/calibrate_violence.py`. Sorties : `reports/data/calibration_violence.json`, `calibration_violence_bins.csv`.
 
+## Brancher le modèle B avec le seuil 0,9 (25/11/2026)
+**Ce qui est fait** : le modèle de violence se choisit par configuration, **A reste le défaut**. `VIGILIS_VIOLENCE_MODEL=B` dans `ai/.env` (ou `--violence-variant B` dans
+`python -m vigilis_ai.view`) charge `ai/data/runs/B/best.pt` (hors git) avec le seuil 0,9 ; `--violence-model` et `--violence-threshold` remplacent poids et seuil. Un nom
+inconnu, un seuil hors de ]0 ; 1[ ou des poids absents donnent une erreur explicite (`resolve_violence_model`, 13 tests dans `ai/tests/test_violence_model_choice.py`).
+B ne remplace pas A : le choix reste à décider.
+
+**Seuil (script `ai/evaluation/violence_threshold_b.py`, sortie `reports/data/violence_threshold_B.json`, aucune vidéo relue).** Le seuil 0,9 a été **déclaré à l'avance**
+(recommandation de validation du 22/11/2026). Sur la validation (RLVS 80 + AIRTLab 50), critère = moyenne sur les deux sources de rappel + spécificité - 1 : le meilleur seuil
+est **0,95** (0,854) et 0,9 donne 0,846, avec un plateau entre 0,85 et 0,95 : l'écart est dans le bruit, 0,9 est conservé.
+
+**Mesure unique sur les sorties de test déjà enregistrées de B** (c'est la première application du seuil 0,9 à ces sorties ; B avait déjà été lu une fois à 0,5 ; aucun réglage
+n'a suivi). Écarts appariés B à 0,9 moins A à 0,5, bootstrap par événement (2000 tirages) :
+
+| Test | B à 0,9 : rappel, spécificité | A à 0,5 : rappel, spécificité | Écart apparié, rappel | Écart apparié, spécificité |
+|---|---|---|---|---|
+| AIRTLab (70 clips, 35 événements) | 0,880 [0,759 ; 0,979], 0,850 [0,70 ; 1,00] | 0,860, 0,400 [0,136 ; 0,70] | +0,020 [-0,087 ; +0,143] | **+0,450 [+0,214 ; +0,667]** |
+| RLVS (300 clips) | 0,980 [0,953 ; 1,00], 0,993 [0,979 ; 1,00] | 0,993, 0,973 | -0,013 [-0,041 ; +0,013] | +0,020 [0,00 ; +0,046] |
+
+**Lecture honnête** : sur AIRTLab, B à 0,9 réduit nettement les fausses alertes (spécificité de 0,40 à 0,85, intervalle exclu de zéro) sans perte de rappel significative ; sur RLVS,
+pas de régression significative. Mais le test AIRTLab ne compte que **20 négatifs (10 événements)** : les intervalles sont larges, et la spécificité de 0,70 vue en validation sur
+B à 0,5 ne s'était pas confirmée sur le test, ce qui invite à la prudence.
+
+**Rejeu des 3 vidéos de démonstration, lecture seule, illustration qualitative (aucun seuil modifié, vidéos jamais utilisées pour régler)** : `ai/violence/replay_windows.py`,
+sorties `reports/data/violence_demo_replay_{A,B}.csv` (probabilités seulement). Le rejeu de A reproduit les maxima du diagnostic du 17-18/11 (0,987, 0,203, 0,498 ; écart moyen
+0,005 par fenêtre, maximum 0,117 sur une fenêtre, dû au découpage des images).
+
+| Vidéo (fenêtres de 5 s, pas de 2,5 s) | A : maximum, fenêtres ≥ 0,5 | B : maximum, fenêtres ≥ 0,9 (≥ 0,5) |
+|---|---|---|
+| Discussion webcam, 48 s (18 fenêtres) | 0,498, 0 | 0,412, 0 (0) |
+| Bagarre jouée sans contact, 27 s (10 fenêtres) | 0,203, 0 | **0,066**, 0 (0) |
+| Vidéosurveillance de café, 30 s (11 fenêtres) | 0,987, 9 | 0,992, 7 (10) |
+
+**Ce que cela montre** : B à 0,9 **ne corrige pas** l'écart de domaine sur la bagarre jouée (toujours aucune détection, probabilité maximale encore plus basse) ; sur le café, il
+alerte toujours (7 fenêtres sur 11 à 0,9 ou plus) ; ce rejeu ne distingue pas la bousculade de la personne qui entre en courant (non étiquetées par fenêtre), il ne permet donc pas de dire si
+la fausse alerte probable du 18/11 est réduite ; sur la discussion, il s'éloigne du seuil. Le gain de B mesuré
+sur AIRTLab (spécificité) ne se voit donc pas sur ces trois vidéos, qui restent des illustrations sans valeur statistique. **Décision** : B n'est pas déployé par défaut ; il est
+disponible par configuration.
+
 ## Limites
 - RLVS est facile et très homogène (vidéos de rue, de téléphone, de caméra). Un F1 de 0,98 est proche de la validation : il
   n'y a pas de surapprentissage visible, mais cela ne prédit pas la performance dans une scène de salon ou de démonstration.

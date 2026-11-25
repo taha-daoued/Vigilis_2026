@@ -21,6 +21,19 @@ class Config:
     camera_lat: float
     camera_lng: float
     auto_location: bool = False  # CAMERA_LOCATION=auto : position lue sur le PC au démarrage (voir location.py)
+    violence_model: str = "A"    # VIGILIS_VIOLENCE_MODEL : A (défaut, déployé) ou B (RLVS + AIRTLab, seuil 0,9)
+
+
+VIOLENCE_VARIANTS = ("A", "B")  # doit rester identique aux clés de violence.VIOLENCE_MODELS (vérifié par un test)
+
+
+def violence_variant_from_env(env_path: Path | None = None, environ: dict | None = None) -> str:
+    """Variante du modèle de violence (A par défaut) lue dans ai/.env puis l'environnement. N'exige pas la clé API."""
+    values = {**dotenv_values(env_path or DEFAULT_ENV), **(os.environ if environ is None else environ)}
+    variant = (values.get("VIGILIS_VIOLENCE_MODEL") or "A").strip().upper()
+    if variant not in VIOLENCE_VARIANTS:
+        raise ConfigError(f"VIGILIS_VIOLENCE_MODEL doit valoir « A » ou « B » (reçu : {variant!r}).")
+    return variant
 
 
 def load_config(env_path: Path | None = None, environ: dict | None = None) -> Config:
@@ -42,7 +55,7 @@ def load_config(env_path: Path | None = None, environ: dict | None = None) -> Co
     if auto not in ("fixed", "auto"):
         raise ConfigError("CAMERA_LOCATION doit valoir « fixed » (coordonnées de ai/.env) ou « auto » (position du PC).")
     return Config(normalize_api_url(values.get("VIGILIS_API_URL") or "http://localhost:8000"), api_key, camera_id, lat, lng,
-                  auto == "auto")
+                  auto == "auto", violence_variant_from_env(env_path, values))
 
 
 def normalize_api_url(url: str) -> str:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 25/11/2026 : modèle B sélectionnable, seuil 0,9 (étape 2)
+- `VIGILIS_VIOLENCE_MODEL=A|B` (défaut A) ou `--violence-variant` : poids et seuil par variante (`resolve_violence_model`), erreurs explicites, 13 tests. A reste le défaut ; B n'est pas déployé.
+- `ai/evaluation/violence_threshold_b.py` : seuil étudié sur la validation, puis une application du seuil 0,9 déclaré à l'avance aux sorties de test stockées, avec écarts appariés par bootstrap : AIRTLab spécificité +0,45 [+0,21 ; +0,67], rappel +0,02 (non significatif) ; RLVS sans régression significative.
+- `ai/violence/replay_windows.py` : rejeu en lecture seule des 3 vidéos de démonstration (illustration). B ne corrige pas la bagarre jouée (probabilité maximale 0,066).
+
 ## 25/11/2026 : calibration des probabilités de violence (étape 1)
 - Nouveau `ai/vigilis_ai/calibration.py` (mise à l'échelle de température, ECE, NLL, Brier, intervalles de fiabilité) et 8 tests.
 - Nouveau `ai/evaluation/calibrate_violence.py` : T ajusté sur la validation (A : 1,53 ; B : 1,42), seuils brut et calibré comparés, figure `reports/figures/violence_calibration.png`.

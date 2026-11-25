@@ -1,0 +1,321 @@
+{
+  "seuil_declare_a_l_avance": 0.9,
+  "meilleur_seuil_validation": 0.95,
+  "balayage_validation": [
+    {
+      "seuil": 0.05,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.9
+      },
+      "AIRTLab val": {
+        "rappel": 1.0,
+        "specificite": 0.35
+      },
+      "youden_moyen": 0.625
+    },
+    {
+      "seuil": 0.1,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 1.0,
+        "specificite": 0.4
+      },
+      "youden_moyen": 0.688
+    },
+    {
+      "seuil": 0.15,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.967,
+        "specificite": 0.45
+      },
+      "youden_moyen": 0.696
+    },
+    {
+      "seuil": 0.2,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.45
+      },
+      "youden_moyen": 0.679
+    },
+    {
+      "seuil": 0.25,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.5
+      },
+      "youden_moyen": 0.704
+    },
+    {
+      "seuil": 0.3,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.6
+      },
+      "youden_moyen": 0.754
+    },
+    {
+      "seuil": 0.35,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.65
+      },
+      "youden_moyen": 0.779
+    },
+    {
+      "seuil": 0.4,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.65
+      },
+      "youden_moyen": 0.779
+    },
+    {
+      "seuil": 0.45,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.65
+      },
+      "youden_moyen": 0.779
+    },
+    {
+      "seuil": 0.5,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.933,
+        "specificite": 0.7
+      },
+      "youden_moyen": 0.804
+    },
+    {
+      "seuil": 0.55,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.9,
+        "specificite": 0.7
+      },
+      "youden_moyen": 0.788
+    },
+    {
+      "seuil": 0.6,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.9,
+        "specificite": 0.7
+      },
+      "youden_moyen": 0.788
+    },
+    {
+      "seuil": 0.65,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.9,
+        "specificite": 0.7
+      },
+      "youden_moyen": 0.788
+    },
+    {
+      "seuil": 0.7,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.9,
+        "specificite": 0.7
+      },
+      "youden_moyen": 0.788
+    },
+    {
+      "seuil": 0.75,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 0.975
+      },
+      "AIRTLab val": {
+        "rappel": 0.867,
+        "specificite": 0.75
+      },
+      "youden_moyen": 0.796
+    },
+    {
+      "seuil": 0.8,
+      "RLVS val": {
+        "rappel": 1.0,
+        "specificite": 1.0
+      },
+      "AIRTLab val": {
+        "rappel": 0.867,
+        "specificite": 0.8
+      },
+      "youden_moyen": 0.833
+    },
+    {
+      "seuil": 0.85,
+      "RLVS val": {
+        "rappel": 0.975,
+        "specificite": 1.0
+      },
+      "AIRTLab val": {
+        "rappel": 0.867,
+        "specificite": 0.85
+      },
+      "youden_moyen": 0.846
+    },
+    {
+      "seuil": 0.9,
+      "RLVS val": {
+        "rappel": 0.975,
+        "specificite": 1.0
+      },
+      "AIRTLab val": {
+        "rappel": 0.867,
+        "specificite": 0.85
+      },
+      "youden_moyen": 0.846
+    },
+    {
+      "seuil": 0.95,
+      "RLVS val": {
+        "rappel": 0.975,
+        "specificite": 1.0
+      },
+      "AIRTLab val": {
+        "rappel": 0.833,
+        "specificite": 0.9
+      },
+      "youden_moyen": 0.854
+    }
+  ],
+  "test_sorties_stockees": {
+    "AIRTLab test (70 clips, 35 événements)": {
+      "B_seuil_0_9": {
+        "rappel": 0.88,
+        "rappel_IC95": [
+          0.759,
+          0.979
+        ],
+        "specificite": 0.85,
+        "specificite_IC95": [
+          0.7,
+          1.0
+        ]
+      },
+      "B_seuil_0_5_pour_memoire": {
+        "rappel": 0.98,
+        "specificite": 0.4
+      },
+      "A_seuil_0_5": {
+        "rappel": 0.86,
+        "rappel_IC95": [
+          0.729,
+          0.963
+        ],
+        "specificite": 0.4,
+        "specificite_IC95": [
+          0.136,
+          0.7
+        ]
+      },
+      "difference_B09_moins_A05": {
+        "rappel": 0.02,
+        "rappel_IC95": [
+          -0.087,
+          0.143
+        ],
+        "specificite": 0.45,
+        "specificite_IC95": [
+          0.214,
+          0.667
+        ]
+      }
+    },
+    "RLVS test (300 clips)": {
+      "B_seuil_0_9": {
+        "rappel": 0.98,
+        "rappel_IC95": [
+          0.953,
+          1.0
+        ],
+        "specificite": 0.993,
+        "specificite_IC95": [
+          0.979,
+          1.0
+        ]
+      },
+      "B_seuil_0_5_pour_memoire": {
+        "rappel": 1.0,
+        "specificite": 0.973
+      },
+      "A_seuil_0_5": {
+        "rappel": 0.993,
+        "rappel_IC95": [
+          0.979,
+          1.0
+        ],
+        "specificite": 0.973,
+        "specificite_IC95": [
+          0.944,
+          0.994
+        ]
+      },
+      "difference_B09_moins_A05": {
+        "rappel": -0.013,
+        "rappel_IC95": [
+          -0.041,
+          0.013
+        ],
+        "specificite": 0.02,
+        "specificite_IC95": [
+          0.0,
+          0.046
+        ]
+      }
+    }
+  },
+  "remarque": "Le seuil 0,9 a été déclaré à l'avance (recommandation de validation du 22/11/2026). Les sorties de test de B avaient déjà été lues une fois (seuil 0,5) ; c'est la première application du seuil 0,9 à ces sorties, sans aucun ajustement ensuite."
+}
