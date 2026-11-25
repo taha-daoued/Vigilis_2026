@@ -1,5 +1,11 @@
 # Changelog
 
+## 25/11/2026 : calibration des probabilités de violence (étape 1)
+- Nouveau `ai/vigilis_ai/calibration.py` (mise à l'échelle de température, ECE, NLL, Brier, intervalles de fiabilité) et 8 tests.
+- Nouveau `ai/evaluation/calibrate_violence.py` : T ajusté sur la validation (A : 1,53 ; B : 1,42), seuils brut et calibré comparés, figure `reports/figures/violence_calibration.png`.
+- Résultat mitigé, écrit tel quel dans `docs/EVALUATION_VIOLENCE.md` : modèles bien calibrés sur RLVS, trop sûrs d'eux sur AIRTLab ; un seul T aide AIRTLab et dégrade RLVS ; aucune décision ne change à seuil équivalent. Calibration non branchée dans le détecteur.
+- Le contrôle sur les probabilités de test déjà enregistrées est conservé, déclaré comme contrôle seulement.
+
 ## V1.1 : vues globales admin et utilisateur
 Toujours 100 % mock : aucun backend, aucun Firebase, aucun appel réseau hors tuiles OSM.
 

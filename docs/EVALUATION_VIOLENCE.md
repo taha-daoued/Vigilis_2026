@@ -122,6 +122,36 @@ Seuil **non appliqué** au test ni au modèle déployé. Règle 1/2/3 fenêtres 
 pas de négatifs « entrée en courant » ; fausses alertes par heure non calculées ; les 3 vidéos de démonstration n'ont pas été rejouées avec B ;
 le modèle déployé (`models/videomae_best.pt`) est inchangé (A).
 
+## Calibration des probabilités (25/11/2026)
+**Question** : les probabilités des modèles A et B sont-elles fiables (parmi les clips notés 0,8, environ 80 % sont-ils violents) ? Méthode : mise à l'échelle de
+température (`ai/vigilis_ai/calibration.py`), un seul paramètre T, **ajusté sur la validation seulement** (RLVS val 80 clips + AIRTLab val 50 clips, mêmes clips
+pour A et B). L'opération est strictement croissante : **le classement, donc l'AUC, ne change pas** (vérifié par assertion) ; seuls le sens des probabilités et le
+choix du seuil changent. Aucune vidéo relue : le script lit les probabilités déjà enregistrées (`reports/data/*_scores.csv`, `ai/data/violence_test_resultats_*.csv`).
+
+| Modèle | T (validation) | Validation poolée : ECE avant, après | RLVS val : ECE | AIRTLab val : ECE | AIRTLab test (contrôle) : ECE |
+|---|---|---|---|---|---|
+| A | 1,53 | 0,075, 0,072 | 0,025, **0,052** | 0,230, 0,201 | 0,149, 0,116 |
+| B | 1,42 | 0,073, 0,068 | 0,018, **0,034** | 0,170, 0,145 | 0,131, 0,103 |
+
+**Lecture honnête (résultat mitigé)** :
+- Les deux modèles sont **bien calibrés sur RLVS** (ECE de 0,02 sur le test) et **trop sûrs d'eux sur AIRTLab** (ECE de 0,15 à 0,23). Un seul T (environ 1,5)
+  adoucit les probabilités : cela aide sur AIRTLab (ECE en baisse, vérifié sur le contrôle de test) mais **dégrade RLVS** (ECE de 0,025 à 0,052), où le modèle
+  n'avait pas besoin de correction. Sur la validation poolée, le gain est quasi nul (0,075 à 0,072).
+- Le défaut observé est un écart de domaine, pas un défaut général de calibration : un T unique ne le corrige pas.
+- Les courbes (`reports/figures/violence_calibration.png`) sont bruitées : 130 clips de validation, 2 à 15 clips par intervalle ; les probabilités enregistrées sont
+  arrondies à 3 ou 4 décimales et écrêtées à 1e-4 avant le logit. Des écarts de quelques millièmes d'ECE ne sont pas significatifs.
+- **Les probabilités de test (RLVS 300, AIRTLab 70) ont été relues dans leurs fichiers de résultats comme CONTRÔLE**, à la demande du responsable. Ce n'est pas une
+  relecture des vidéos, et ni T ni aucun seuil n'a été choisi dessus.
+
+**Effet sur le seuil (validation seulement, décisions identiques avant et après, vérifié par assertion)** : un seuil brut t correspond à un seuil calibré
+sigmoïde(logit(t) / T). Pour B, le seuil brut 0,9 équivaut à **0,825** après calibration (A : 0,808) ; il donne, sur la validation, RLVS rappel 0,975 et spécificité 1,00,
+AIRTLab rappel 0,87 et spécificité 0,85, ce qui **reproduit exactement** les valeurs déjà consignées plus haut. Le choix du seuil reste donc un compromis rappel / fausses
+alertes de la validation, pas un effet de la calibration.
+
+**Décision** : la calibration n'est **pas** branchée dans le détecteur : elle ne change aucune décision à seuil équivalent, et son effet net est nul sur la validation
+poolée. Elle est conservée comme **diagnostic** (le modèle est trop sûr de lui hors domaine) et le module reste disponible pour afficher une probabilité plus honnête.
+Commande : `cd ai ; python evaluation/calibrate_violence.py`. Sorties : `reports/data/calibration_violence.json`, `calibration_violence_bins.csv`.
+
 ## Limites
 - RLVS est facile et très homogène (vidéos de rue, de téléphone, de caméra). Un F1 de 0,98 est proche de la validation : il
   n'y a pas de surapprentissage visible, mais cela ne prédit pas la performance dans une scène de salon ou de démonstration.

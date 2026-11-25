@@ -1,9 +1,8 @@
 {
   "A": {
     "temperature": 1.528,
-    "seuil_0_9_apres_calibration": 0.808,
     "jeux": {
-      "Validation (ajustement)": {
+      "Validation poolée (ajustement)": {
         "avant": {
           "n": 130,
           "nll": 0.3012,
@@ -17,7 +16,8 @@
           "brier": 0.0886,
           "ece": 0.0719,
           "auc": 0.959
-        }
+        },
+        "usage": "ajustement ou validation"
       },
       "RLVS validation": {
         "avant": {
@@ -33,7 +33,8 @@
           "brier": 0.0098,
           "ece": 0.0518,
           "auc": 1.0
-        }
+        },
+        "usage": "ajustement ou validation"
       },
       "AIRTLab validation": {
         "avant": {
@@ -49,9 +50,10 @@
           "brier": 0.2148,
           "ece": 0.2008,
           "auc": 0.7683
-        }
+        },
+        "usage": "ajustement ou validation"
       },
-      "RLVS test": {
+      "RLVS test (contrôle)": {
         "avant": {
           "n": 300,
           "nll": 0.0566,
@@ -65,9 +67,10 @@
           "brier": 0.0169,
           "ece": 0.0464,
           "auc": 0.9978
-        }
+        },
+        "usage": "contrôle seulement"
       },
-      "AIRTLab test": {
+      "AIRTLab test (contrôle)": {
         "avant": {
           "n": 70,
           "nll": 0.6692,
@@ -81,15 +84,117 @@
           "brier": 0.2005,
           "ece": 0.1163,
           "auc": 0.684
+        },
+        "usage": "contrôle seulement"
+      }
+    },
+    "seuils_validation": [
+      {
+        "seuil_brut": 0.5,
+        "seuil_calibre_equivalent": 0.5,
+        "RLVS validation": {
+          "tp": 40,
+          "fn": 0,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 1.0,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 26,
+          "fn": 4,
+          "fp": 13,
+          "tn": 7,
+          "rappel": 0.867,
+          "specificite": 0.35
+        }
+      },
+      {
+        "seuil_brut": 0.7,
+        "seuil_calibre_equivalent": 0.635,
+        "RLVS validation": {
+          "tp": 39,
+          "fn": 1,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 0.975,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 24,
+          "fn": 6,
+          "fp": 8,
+          "tn": 12,
+          "rappel": 0.8,
+          "specificite": 0.6
+        }
+      },
+      {
+        "seuil_brut": 0.8,
+        "seuil_calibre_equivalent": 0.712,
+        "RLVS validation": {
+          "tp": 39,
+          "fn": 1,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 0.975,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 21,
+          "fn": 9,
+          "fp": 7,
+          "tn": 13,
+          "rappel": 0.7,
+          "specificite": 0.65
+        }
+      },
+      {
+        "seuil_brut": 0.9,
+        "seuil_calibre_equivalent": 0.808,
+        "RLVS validation": {
+          "tp": 39,
+          "fn": 1,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 0.975,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 18,
+          "fn": 12,
+          "fp": 2,
+          "tn": 18,
+          "rappel": 0.6,
+          "specificite": 0.9
+        }
+      },
+      {
+        "seuil_brut": 0.95,
+        "seuil_calibre_equivalent": 0.873,
+        "RLVS validation": {
+          "tp": 39,
+          "fn": 1,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 0.975,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 14,
+          "fn": 16,
+          "fp": 2,
+          "tn": 18,
+          "rappel": 0.467,
+          "specificite": 0.9
         }
       }
-    }
+    ]
   },
   "B": {
     "temperature": 1.418,
-    "seuil_0_9_apres_calibration": 0.825,
     "jeux": {
-      "Validation (ajustement)": {
+      "Validation poolée (ajustement)": {
         "avant": {
           "n": 130,
           "nll": 0.1944,
@@ -103,7 +208,8 @@
           "brier": 0.054,
           "ece": 0.0683,
           "auc": 0.9837
-        }
+        },
+        "usage": "ajustement ou validation"
       },
       "RLVS validation": {
         "avant": {
@@ -119,7 +225,8 @@
           "brier": 0.0082,
           "ece": 0.0336,
           "auc": 1.0
-        }
+        },
+        "usage": "ajustement ou validation"
       },
       "AIRTLab validation": {
         "avant": {
@@ -135,9 +242,10 @@
           "brier": 0.1273,
           "ece": 0.1453,
           "auc": 0.9167
-        }
+        },
+        "usage": "ajustement ou validation"
       },
-      "RLVS test": {
+      "RLVS test (contrôle)": {
         "avant": {
           "n": 300,
           "nll": 0.0466,
@@ -151,9 +259,10 @@
           "brier": 0.0125,
           "ece": 0.035,
           "auc": 0.9986
-        }
+        },
+        "usage": "contrôle seulement"
       },
-      "AIRTLab test": {
+      "AIRTLab test (contrôle)": {
         "avant": {
           "n": 70,
           "nll": 0.4698,
@@ -167,9 +276,112 @@
           "brier": 0.128,
           "ece": 0.1028,
           "auc": 0.912
+        },
+        "usage": "contrôle seulement"
+      }
+    },
+    "seuils_validation": [
+      {
+        "seuil_brut": 0.5,
+        "seuil_calibre_equivalent": 0.5,
+        "RLVS validation": {
+          "tp": 40,
+          "fn": 0,
+          "fp": 1,
+          "tn": 39,
+          "rappel": 1.0,
+          "specificite": 0.975
+        },
+        "AIRTLab validation": {
+          "tp": 28,
+          "fn": 2,
+          "fp": 6,
+          "tn": 14,
+          "rappel": 0.933,
+          "specificite": 0.7
+        }
+      },
+      {
+        "seuil_brut": 0.7,
+        "seuil_calibre_equivalent": 0.645,
+        "RLVS validation": {
+          "tp": 40,
+          "fn": 0,
+          "fp": 1,
+          "tn": 39,
+          "rappel": 1.0,
+          "specificite": 0.975
+        },
+        "AIRTLab validation": {
+          "tp": 27,
+          "fn": 3,
+          "fp": 6,
+          "tn": 14,
+          "rappel": 0.9,
+          "specificite": 0.7
+        }
+      },
+      {
+        "seuil_brut": 0.8,
+        "seuil_calibre_equivalent": 0.727,
+        "RLVS validation": {
+          "tp": 40,
+          "fn": 0,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 1.0,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 26,
+          "fn": 4,
+          "fp": 4,
+          "tn": 16,
+          "rappel": 0.867,
+          "specificite": 0.8
+        }
+      },
+      {
+        "seuil_brut": 0.9,
+        "seuil_calibre_equivalent": 0.825,
+        "RLVS validation": {
+          "tp": 39,
+          "fn": 1,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 0.975,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 26,
+          "fn": 4,
+          "fp": 3,
+          "tn": 17,
+          "rappel": 0.867,
+          "specificite": 0.85
+        }
+      },
+      {
+        "seuil_brut": 0.95,
+        "seuil_calibre_equivalent": 0.889,
+        "RLVS validation": {
+          "tp": 39,
+          "fn": 1,
+          "fp": 0,
+          "tn": 40,
+          "rappel": 0.975,
+          "specificite": 1.0
+        },
+        "AIRTLab validation": {
+          "tp": 25,
+          "fn": 5,
+          "fp": 2,
+          "tn": 18,
+          "rappel": 0.833,
+          "specificite": 0.9
         }
       }
-    }
+    ]
   },
-  "remarque": "T ajusté sur la validation (130 clips). Les probabilités enregistrées sont arrondies à 3 ou 4 décimales et écrêtées à 1e-4 avant le logit. Les jeux de test servent de contrôle seulement."
+  "remarque": "T ajusté sur la validation (130 clips). Les probabilités enregistrées sont arrondies à 3 ou 4 décimales et écrêtées à 1e-4 avant le logit : des écarts de quelques millièmes d'ECE ne sont pas significatifs. Les jeux « contrôle » sont des probabilités de test déjà enregistrées ; aucune vidéo n'a été relue et rien n'a été choisi dessus."
 }
