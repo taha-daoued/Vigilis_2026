@@ -1,5 +1,9 @@
 # Changelog
 
+## 25/11/2026 : fusion pose + vidéo pour la violence (étape 5) : résultat négatif
+- Protocole déclaré avant les résultats (`docs/PROTOCOLE_FUSION_POSE.md`), `ai/evaluation/fusion_pose.py` (caractéristiques de pose, candidats G1, G2, logistique L, règle de décision).
+- Validation : aucun candidat n'atteint +0,03 sur B à 0,9 (meilleur : -0,0375). **Test AIRTLab non lu**, fusion non retenue, rien de branché. Détails dans `docs/EVALUATION_VIOLENCE.md`.
+
 ## 25/11/2026 : export ONNX, parité et vitesse (étape 4)
 - Nouveau dossier `ai_onnx/` (venv séparé, `ai/` inchangé) et `ai_onnx/evaluation/export_onnx.py` : export de VideoMAE A, YOLO26n-pose et YOLO26n incendie, parité des sorties et latence CPU PyTorch contre ONNX Runtime. `*.onnx` hors git.
 - Résultat : parité quasi exacte pour les trois. Gain de vitesse YOLO environ 37-39 % ; **VideoMAE 1,6 % (négligeable)**. Détails et limites (11 fenêtres, pas d'int8, rien de déployé) dans `docs/EVALUATION_VIOLENCE.md`.

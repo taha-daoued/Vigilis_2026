@@ -1,0 +1,70 @@
+{
+  "reference_R1_criterion": 0.8458,
+  "best_fusion": "L (logistique, validation croisée par événement)",
+  "best_criterion": 0.8083,
+  "gain_vs_R1": -0.0375,
+  "min_gain_required": 0.03,
+  "test_read_allowed": false,
+  "candidates": {
+    "R1 (B 0,9)": {
+      "criterion": 0.8458,
+      "rlvs": {
+        "recall": 0.975,
+        "specificity": 1.0,
+        "n_pos": 40,
+        "n_neg": 40
+      },
+      "airtlab": {
+        "recall": 0.867,
+        "specificity": 0.85,
+        "n_pos": 30,
+        "n_neg": 20
+      }
+    },
+    "G1 (B 0,9 et frac2 >= 0,25)": {
+      "criterion": 0.7458,
+      "rlvs": {
+        "recall": 0.775,
+        "specificity": 1.0,
+        "n_pos": 40,
+        "n_neg": 40
+      },
+      "airtlab": {
+        "recall": 0.867,
+        "specificity": 0.85,
+        "n_pos": 30,
+        "n_neg": 20
+      }
+    },
+    "G2 (B 0,9 et frac2 >= 0,5)": {
+      "criterion": 0.6833,
+      "rlvs": {
+        "recall": 0.65,
+        "specificity": 1.0,
+        "n_pos": 40,
+        "n_neg": 40
+      },
+      "airtlab": {
+        "recall": 0.867,
+        "specificity": 0.85,
+        "n_pos": 30,
+        "n_neg": 20
+      }
+    },
+    "L (logistique, validation croisée par événement)": {
+      "criterion": 0.8083,
+      "rlvs": {
+        "recall": 1.0,
+        "specificity": 1.0,
+        "n_pos": 40,
+        "n_neg": 40
+      },
+      "airtlab": {
+        "recall": 0.867,
+        "specificity": 0.75,
+        "n_pos": 30,
+        "n_neg": 20
+      }
+    }
+  }
+}

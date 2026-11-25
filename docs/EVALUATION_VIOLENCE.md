@@ -217,3 +217,18 @@ Mesure seulement : le service IA (`ai/`) reste sur PyTorch. Le pipeline ONNX est
 
 **Lecture** : la parité est essentiellement exacte pour les trois modèles. L'ONNX accélère les deux YOLO (environ 37-39 %, prétraitement et post-traitement d'ultralytics inclus) mais **pas VideoMAE** (1,6 %, dans le bruit de mesure) : le goulot d'étranglement de la violence reste le calcul du transformeur. L'objectif d'alerte sous 3 s n'est donc pas atteint par l'export seul. Cette latence (3,2 s par fenêtre) est mesurée avec 8 threads dans cette session ; elle diffère des 7,1 s du diagnostic initial, mesurées dans d'autres conditions : ne pas les comparer entre elles.
 Non mesuré : quantification int8, cadence sur le flux réel, B (même architecture que A, mêmes résultats attendus, non exporté). Rien n'est déployé.
+
+## Fusion pose + vidéo (étape 5, 25/11/2026) : résultat négatif, test non lu
+Protocole déclaré et commité **avant** tout résultat : `docs/PROTOCOLE_FUSION_POSE.md` (commit 017ee9d). Hypothèse : exiger deux personnes proches (YOLO26n-pose) en plus de la probabilité de B retire les fausses alertes d'une personne seule qui court. Règle : retenir un candidat seulement s'il dépasse B à 0,9 d'au moins 0,03 en validation, sinon ne pas lire le test.
+Validation (RLVS val 80 + AIRTLab val 50, probabilités de B stockées, pose sur 16 images par clip). Script : `ai/evaluation/fusion_pose.py` ; brut : `reports/data/fusion_pose_features_val.csv`, `fusion_pose_decision.json`.
+
+| Candidat | RLVS val : rappel / spéc. | AIRTLab val : rappel / spéc. | Critère (moy. rappel + spéc. - 1) |
+|---|---|---|---|
+| R1 : B à 0,9 (référence) | 0,975 / 1,00 | 0,867 / 0,85 | **0,846** (retrouve la valeur du 22/11) |
+| G1 : B ≥ 0,9 et 2 personnes sur ≥ 25 % des images | 0,775 / 1,00 | 0,867 / 0,85 | 0,746 |
+| G2 : idem sur ≥ 50 % des images | 0,650 / 1,00 | 0,867 / 0,85 | 0,683 |
+| L : régression logistique [logit B, frac2, dmin], validation croisée par événement | 1,000 / 1,00 | 0,867 / 0,75 | 0,808 |
+
+**Décision : aucun candidat n'atteint +0,03 (meilleur : L, -0,0375). Le test AIRTLab n'a pas été lu pour la fusion** ; le verrou est intact. La fusion n'est pas retenue.
+**Lecture** : (1) les filtres G1 et G2 ne changent **aucune** fausse alerte d'AIRTLab (les négatifs difficiles y mettent déjà deux personnes), et font perdre 20 à 33 points de rappel sur RLVS, où la pose ne voit souvent pas deux personnes (angle, taille, occultation) ; l'hypothèse « une personne seule » ne tient donc pas sur ces données. (2) Le modèle appris L n'améliore pas la validation croisée (0,808 contre 0,846 : un peu plus de fausses alertes AIRTLab, rappel RLVS à 1,00). Avec 130 clips (25 événements AIRTLab) il n'y a de toute façon pas assez de données pour apprendre une fusion fiable.
+**Limites** : caractéristiques de pose très simples (présence et distance, pas la vitesse ni les gestes) ; validation de petite taille ; la fusion n'a pas été essayée sur la scène du café ni sur la bagarre jouée. Rien n'est branché dans le service IA.
