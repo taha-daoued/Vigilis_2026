@@ -7,6 +7,7 @@ from typing import Protocol
 class AlertRepository(Protocol):
     def find_recent_new_sos(self, uid: str, since: datetime) -> dict | None: ...
     def find_recent_detection(self, camera_id: str, alert_type: str, since: datetime) -> dict | None: ...
+    def find_open_event(self, camera_id: str, alert_type: str, event_id: str) -> dict | None: ...
     def create_alert(self, alert: dict, log: dict) -> str: ...
     def list_alerts(self, uid: str | None, limit: int = 200) -> list[dict]: ...
     def get_alert(self, alert_id: str) -> dict | None: ...
@@ -35,6 +36,13 @@ class InMemoryRepository:
     def find_recent_detection(self, camera_id: str, alert_type: str, since: datetime) -> dict | None:
         for aid, a in self.alerts.items():
             if a.get("cameraId") == camera_id and a["type"] == alert_type and a["status"] == "nouveau" and a["receivedAt"] >= since:
+                return {"id": aid, **a}
+        return None
+
+    def find_open_event(self, camera_id: str, alert_type: str, event_id: str) -> dict | None:
+        """Incident non clôturé de la même caméra, du même type et du même événement (regroupement d'une détection qui dure)."""
+        for aid, a in self.alerts.items():
+            if a.get("eventId") == event_id and a.get("cameraId") == camera_id and a["type"] == alert_type and a["status"] != "cloture":
                 return {"id": aid, **a}
         return None
 
@@ -91,6 +99,18 @@ class FirestoreRepository:
         for doc in q.limit(20).stream():
             data = doc.to_dict()
             if data["receivedAt"] >= since:
+                return {"id": doc.id, **data}
+        return None
+
+    def find_open_event(self, camera_id: str, alert_type: str, event_id: str) -> dict | None:
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        q = self._db().collection("alerts")
+        for field, value in (("eventId", event_id), ("cameraId", camera_id), ("type", alert_type)):
+            q = q.where(filter=FieldFilter(field, "==", value))
+        for doc in q.limit(20).stream():  # égalités seulement : pas d'index composite ; le statut est filtré ici
+            data = doc.to_dict()
+            if data.get("status") != "cloture":
                 return {"id": doc.id, **data}
         return None
 

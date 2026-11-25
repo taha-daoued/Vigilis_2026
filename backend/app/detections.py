@@ -26,9 +26,33 @@ def event_time(detected_at: datetime | None, now: datetime) -> datetime:
     return min(detected_at, now)
 
 
+def merge_into_open_incident(repo: AlertRepository, incident: dict, body: DetectionRequest, now: datetime) -> JSONResponse:
+    """Nouvelle détection du même événement : score maximal, durée la plus longue, un de plus au compteur, une ligne de journal.
+
+    Le statut (nouveau, en cours) et l'assignation ne changent pas : l'administrateur garde la main sur l'incident.
+    """
+    count = int(incident.get("detectionsCount") or 1) + 1
+    fields = {
+        "score": max(float(incident.get("score") or 0), body.score),
+        "windowsConfirmed": max(int(incident.get("windowsConfirmed") or 1), body.windows_confirmed),
+        "detectionsCount": count,
+        "lastDetectedAt": now,
+    }
+    if body.duration_s is not None:
+        fields["durationS"] = max(float(incident.get("durationS") or 0), body.duration_s)
+    log = {"kind": "detection", "action": f"Détection répétée (score {body.score:.2f}, {count} détections du même événement)",
+           "actor": "service-ia", "at": now}
+    repo.update_alert(incident["id"], fields, [log])
+    return JSONResponse({"id": incident["id"], "status": incident["status"], "duplicate": False, "updated": True})
+
+
 @router.post("/incidents", dependencies=[Depends(require_ai_key)])
 def create_detection(body: DetectionRequest, repo: AlertRepository = Depends(get_repository)):
     now = datetime.now(timezone.utc)
+    if body.event_id:  # un événement qui dure : on met à jour l'incident ouvert au lieu d'en créer un autre
+        open_incident = repo.find_open_event(body.camera_id, body.type, body.event_id)
+        if open_incident:
+            return merge_into_open_incident(repo, open_incident, body, now)
     existing = repo.find_recent_detection(body.camera_id, body.type, now - DEDUP_WINDOW)
     if existing:
         return JSONResponse({"id": existing["id"], "status": "nouveau", "duplicate": True})
@@ -46,6 +70,12 @@ def create_detection(body: DetectionRequest, repo: AlertRepository = Depends(get
         "description": body.description,
         "windowsConfirmed": body.windows_confirmed,
     }
+    if body.event_id:
+        alert["eventId"] = body.event_id
+        alert["detectionsCount"] = 1
+        alert["lastDetectedAt"] = now
+        if body.duration_s is not None:
+            alert["durationS"] = body.duration_s
     if body.type == "vol":
         alert["experimental"] = True  # module facultatif, jamais présenté comme fiable
     log = {"kind": "detection", "action": f"Détection {body.type} (score {body.score:.2f})", "actor": "service-ia", "at": now}

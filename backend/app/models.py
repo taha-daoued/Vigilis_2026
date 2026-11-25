@@ -34,3 +34,7 @@ class DetectionRequest(BaseModel):
     description: str = Field(min_length=1, max_length=300)
     windows_confirmed: int = Field(alias="windowsConfirmed", ge=1, le=1000)
     detected_at: datetime | None = Field(default=None, alias="detectedAt")  # heure de l'événement filmé
+    # Facultatifs (rétrocompatibles) : un événement qui dure envoie plusieurs détections avec le même eventId ; le backend les
+    # regroupe en un seul incident (score maximal, durée et nombre de détections mis à jour) au lieu d'en créer un par minute.
+    event_id: str | None = Field(default=None, alias="eventId", pattern=r"^[A-Za-z0-9_-]{8,64}$")
+    duration_s: float | None = Field(default=None, alias="durationS", ge=0, le=86400, allow_inf_nan=False)  # durée de l'événement jusqu'ici

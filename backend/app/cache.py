@@ -96,6 +96,14 @@ class CachedRepository:
                 return a
         return None
 
+    def find_open_event(self, camera_id: str, alert_type: str, event_id: str) -> dict | None:
+        if not self._ready():
+            return self.inner.find_open_event(camera_id, alert_type, event_id)
+        for a in self._recent():
+            if a.get("eventId") == event_id and a.get("cameraId") == camera_id and a["type"] == alert_type and a["status"] != "cloture":
+                return a
+        return None
+
     def get_alert(self, alert_id: str) -> dict | None:
         return self.inner.get_alert(alert_id)  # une lecture par modification : toujours à jour
 

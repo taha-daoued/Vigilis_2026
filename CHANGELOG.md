@@ -1,5 +1,10 @@
 # Changelog
 
+## 25/11/2026 : regroupement des alertes de violence (étape 3)
+- Contrat `POST /incidents` : champs **facultatifs** `eventId` et `durationS`. Même `eventId` sur la même caméra et le même type = un seul incident, mis à jour (score maximal, durée, nombre de détections). Statut et assignation jamais modifiés ; incident clôturé non rouvert ; sans `eventId`, comportement inchangé.
+- Service IA : `ViolenceDecision` suit un événement (création après les fenêtres consécutives, puis une mise à jour par minute avec le même identifiant tant que la violence continue ; fin après 30 s sans fenêtre positive). Le correctif du 24/11 reste vrai : un nouvel événement exige de nouveau les fenêtres consécutives.
+- 16 nouveaux tests backend (15 de regroupement : mise à jour, validation, coupure du backend, clôture ; 1 de copie mémoire) et 6 tests IA nouveaux ou réécrits (bagarre continue, deux événements séparés, accalmie courte, long silence, moniteur, corps du contrat). Deux anciens tests dépendaient de l'ancienne règle de délai de blocage et ont été remplacés. Suites : 91 backend, 185 IA.
+
 ## 25/11/2026 : modèle B sélectionnable, seuil 0,9 (étape 2)
 - `VIGILIS_VIOLENCE_MODEL=A|B` (défaut A) ou `--violence-variant` : poids et seuil par variante (`resolve_violence_model`), erreurs explicites, 13 tests. A reste le défaut ; B n'est pas déployé.
 - `ai/evaluation/violence_threshold_b.py` : seuil étudié sur la validation, puis une application du seuil 0,9 déclaré à l'avance aux sorties de test stockées, avec écarts appariés par bootstrap : AIRTLab spécificité +0,45 [+0,21 ; +0,67], rappel +0,02 (non significatif) ; RLVS sans régression significative.

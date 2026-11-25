@@ -30,6 +30,10 @@ class CountingRepo(InMemoryRepository):
         self.reads += 1
         return super().find_recent_new_sos(uid, since)
 
+    def find_open_event(self, camera_id, alert_type, event_id):
+        self.reads += 1
+        return super().find_open_event(camera_id, alert_type, event_id)
+
 
 class FakeSource:
     """Source d'écoute factice : l'état initial est poussé au démarrage, d'autres changements ensuite."""
@@ -142,3 +146,12 @@ def test_falls_back_to_direct_reads_when_the_listener_fails_and_retries_later():
 def test_limit_is_applied():
     repo, _ = make(FakeSource({str(i): alert(age_s=i) for i in range(10)}))
     assert len(repo.list_alerts(None, limit=3)) == 3
+
+def test_open_event_lookup_uses_the_copy_and_ignores_closed_incidents():
+    src = FakeSource({"open": alert(typ="violence", cameraId="c", eventId="evt-0123456789ab"),
+                      "done": alert(typ="violence", cameraId="c", eventId="evt-closed000000", status="cloture")})
+    repo, inner = make(src)
+    assert repo.find_open_event("c", "violence", "evt-0123456789ab")["id"] == "open"
+    assert repo.find_open_event("autre", "violence", "evt-0123456789ab") is None
+    assert repo.find_open_event("c", "violence", "evt-closed000000") is None
+    assert inner.reads == 0

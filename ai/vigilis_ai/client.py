@@ -38,15 +38,19 @@ def build_fall_body(event: FallEvent, cfg: Config, now: datetime | None = None) 
 
 def build_violence_body(event: ViolenceEvent, cfg: Config) -> dict:
     """Corps de POST /incidents pour une violence (le score est la moyenne des fenêtres confirmées)."""
-    return {
+    body = {
         "type": "violence",
         "score": event.score,
         "position": {"lat": cfg.camera_lat, "lng": cfg.camera_lng},
         "cameraId": cfg.camera_id,
         "description": (f"Violence détectée par le modèle vidéo : {event.windows_confirmed} fenêtres consécutives "
                         f"au-dessus du seuil (probabilité moyenne {event.score:.2f}). À vérifier par un opérateur."),
-        "windowsConfirmed": max(1, event.windows_confirmed),
+        "windowsConfirmed": max(1, min(event.windows_confirmed, 1000)),
     }
+    if event.event_id:  # champs facultatifs : le backend regroupe les détections d'un même événement en un seul incident
+        body["eventId"] = event.event_id
+        body["durationS"] = max(0.0, event.duration_s)
+    return body
 
 
 class Sender:

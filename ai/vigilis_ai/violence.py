@@ -10,6 +10,7 @@ Le modèle est affiné sur RLVS (jeu facile) : voir docs/EVALUATION_VIOLENCE.md.
 """
 import queue
 import threading
+import uuid
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -66,35 +67,61 @@ class ViolenceParams:
     window_s: float = 5.0       # durée de scène couverte par les 16 images (RLVS : clips de quelques secondes)
     threshold: float = 0.5      # seuil fixé avant l'évaluation (docs/EVALUATION_VIOLENCE.md)
     consecutive: int = 2        # fenêtres consécutives au-dessus du seuil avant l'alerte
-    cooldown_s: float = 60.0    # pas de nouvelle alerte avant ce délai
+    cooldown_s: float = 60.0    # au plus une détection envoyée par minute pour un même événement
+    gap_s: float = 30.0         # sans aucune fenêtre positive pendant ce délai, l'événement est terminé
 
 
 @dataclass(frozen=True)
 class ViolenceEvent:
-    score: float                # moyenne des probabilités des fenêtres confirmées
-    windows_confirmed: int
+    """Détection envoyée au backend. Un événement qui dure produit une création puis des mises à jour de MÊME event_id."""
+    score: float                # création : moyenne des fenêtres confirmées ; mise à jour : probabilité maximale de l'événement
+    windows_confirmed: int      # fenêtres positives depuis le début de l'événement
+    event_id: str = ""          # identifiant stable de l'événement (vide : pas de regroupement côté backend)
+    duration_s: float = 0.0     # de la première à la dernière fenêtre positive (temps de la caméra), pas la durée exacte de la scène
+    update: bool = False        # True : l'événement était déjà signalé, c'est une mise à jour
 
 
 class ViolenceDecision:
-    """Règle de décision pure (sans modèle ni image) : testable seule."""
+    """Règle de décision pure (sans modèle ni image) : testable seule.
 
-    def __init__(self, prm: ViolenceParams | None = None):
+    Création : `consecutive` fenêtres positives de suite. Ensuite, tant que la violence continue (une fenêtre positive au moins
+    toutes les `gap_s` secondes), c'est le MÊME événement : au plus une mise à jour par `cooldown_s`, avec le même identifiant.
+    Après `gap_s` sans fenêtre positive l'événement est terminé : un nouvel événement exige de nouveau `consecutive` fenêtres de suite.
+    """
+
+    def __init__(self, prm: ViolenceParams | None = None, new_id=lambda: uuid.uuid4().hex[:16]):
         self.prm = prm or ViolenceParams()
-        self._streak: list[float] = []
-        self._last_alert = -1e18
+        self._new_id = new_id
+        self._streak: list[tuple[float, float]] = []   # (probabilité, instant) des fenêtres positives de suite, avant l'événement
+        self._event_id: str | None = None
+        self._start = self._last_positive = self._last_emit = 0.0
+        self._max = 0.0
+        self._windows = 0
+
+    def _end_if_silent(self, now: float) -> None:
+        if self._event_id is not None and now - self._last_positive > self.prm.gap_s:
+            self._event_id = None
 
     def update(self, prob: float, now: float) -> ViolenceEvent | None:
+        self._end_if_silent(now)
         if prob < self.prm.threshold:
             self._streak = []
             return None
-        if now - self._last_alert < self.prm.cooldown_s:
-            self._streak = []                     # pendant le délai on n'accumule rien : après lui, il faut de nouvelles fenêtres
-            return None
-        self._streak.append(prob)
+        if self._event_id is not None:                 # l'événement continue
+            self._last_positive = now
+            self._windows += 1
+            self._max = max(self._max, prob)
+            if now - self._last_emit < self.prm.cooldown_s:
+                return None
+            self._last_emit = now
+            return ViolenceEvent(round(self._max, 2), min(self._windows, 1000), self._event_id, round(now - self._start, 1), True)
+        self._streak.append((prob, now))
         if len(self._streak) < self.prm.consecutive:
             return None
-        event = ViolenceEvent(round(float(np.mean(self._streak)), 2), len(self._streak))
-        self._last_alert = now
+        probs = [p for p, _ in self._streak]
+        self._event_id, self._start, self._last_positive, self._last_emit = self._new_id(), self._streak[0][1], now, now
+        self._max, self._windows = max(probs), len(probs)
+        event = ViolenceEvent(round(float(np.mean(probs)), 2), len(probs), self._event_id, round(now - self._start, 1), False)
         self._streak = []
         return event
 

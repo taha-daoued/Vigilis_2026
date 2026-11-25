@@ -28,7 +28,8 @@ Trois collections : `users`, `alerts`, `alert_logs`. Les champs reprennent exact
 | `source` | `'camera'` \| `'app'` | |
 | `cameraId`, `userId` | string | Optionnels. `userId` = uid de l'émetteur d'un SOS |
 | `description` | string | |
-| `windowsConfirmed` | number | Fenêtres consécutives au-dessus du seuil |
+| `windowsConfirmed` | number | Fenêtres consécutives au-dessus du seuil (maximum sur l'événement si regroupé) |
+| `eventId`, `detectionsCount`, `durationS`, `lastDetectedAt` | string, number, number, timestamp | Optionnels, présents si le service IA envoie un `eventId` : événement regroupé en un seul incident (voir « Contrat `POST /incidents` ») |
 | `assignedTo` | string | uid de l'admin |
 | `experimental` | bool | Vrai pour le vol |
 | `imageUrl` | string | Pas de Storage (plan Spark) : à trancher (miniature réduite ou aucune image) |
@@ -77,5 +78,6 @@ npm run test:rules     # démarre l'émulateur Firestore, lance 14 tests, l'arr�
 - **Corps** : `{ "type": "violence"|"chute"|"vol"|"incendie", "score": 0-1, "position": {lat,lng} (position de la caméra), "cameraId": "cam-1" (lettres, chiffres, _ . -, ≤ 64), "description": string (1-300), "windowsConfirmed": entier 1-1000, "detectedAt": ISO 8601 (facultatif) }`. Tout autre champ est refusé (422). Le type `sos` est refusé : il passe par `POST /sos`.
 - **Serveur** : `source: camera`, `status: nouveau`, `receivedAt` = heure du serveur. `createdAt` = `detectedAt` s'il est plausible (pas dans le futur de plus de 5 s, pas plus vieux que 10 min), sinon l'heure du serveur. `vol` reçoit `experimental: true`. Une ligne `alert_logs` (`kind: detection`, `actor: service-ia`) est écrite avec l'alerte.
 - **Doublons** : même `cameraId` et même `type` avec une alerte `nouveau` de moins de 30 s → `200 {"duplicate": true}` avec le même `id`.
-- **Réponses** : `201 {"id","status","duplicate":false}`, `200` (doublon), `401`, `422`, `503`.
+- **Regroupement d'un événement qui dure (facultatif, rétrocompatible, 25/11/2026)** : le corps peut contenir `"eventId"` (lettres, chiffres, `_`, `-`, 8 à 64 caractères) et `"durationS"` (nombre de 0 à 86 400, durée de l'événement jusqu'ici). Une bagarre continue envoie la première détection (création, `201`) puis des mises à jour avec le **même** `eventId` (au plus une par minute côté service IA). Le backend retrouve l'incident **non clôturé** de même `cameraId`, même `type` et même `eventId` et le met à jour au lieu d'en créer un autre : `score` = maximum, `windowsConfirmed` = maximum, `durationS` = maximum, `detectionsCount` + 1, `lastDetectedAt` = heure du serveur, une ligne de journal « Détection répétée ». Le statut et l'assignation **ne changent jamais** : l'administrateur garde la main. Réponse : `200 {"id","status","duplicate":false,"updated":true}`. Un incident clôturé n'est pas rouvert : le même événement crée un nouvel incident. Si la première détection s'est perdue (backend coupé), la suivante crée l'incident. Sans `eventId`, le comportement est exactement l'ancien (doublon sous 30 s).
+- **Réponses** : `201 {"id","status","duplicate":false}`, `200` (doublon ou mise à jour), `401`, `422`, `503`.
 - Pas d'image : `imageUrl` reste un repère (`svg:<type>:0`) tant que le stockage n'est pas décidé.
