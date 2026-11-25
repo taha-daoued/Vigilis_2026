@@ -1,0 +1,84 @@
+{
+  "env": {
+    "python": "3.13.3",
+    "torch": "2.15.0+cpu",
+    "onnxruntime": "1.32.0",
+    "ultralytics": "8.4.212",
+    "threads": 8,
+    "warmup": 3,
+    "cpu": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD"
+  },
+  "inputs": "vidéos GMDCSA24 de réglage (ai/data/gmdcsa24_eval/dev), lues en local, rien d'écrit",
+  "results": [
+    {
+      "model": "VideoMAE A",
+      "export": "torch.onnx.export (TorchScript, opset 17)",
+      "export_s": 8.2,
+      "onnx_mb": 349.9,
+      "n_windows": 11,
+      "max_abs_logit_diff": 2.86102294921875e-06,
+      "max_abs_prob_diff": 3.5762786865234375e-07,
+      "decision_flips_at_0.5": 0,
+      "latency_pytorch": {
+        "n": 20,
+        "median_ms": 3192.1,
+        "p95_ms": 3369.2,
+        "mean_ms": 3218.6
+      },
+      "latency_onnx": {
+        "n": 20,
+        "median_ms": 3141.5,
+        "p95_ms": 3282.7,
+        "mean_ms": 3143.3
+      }
+    },
+    {
+      "model": "YOLO26n-pose",
+      "export": "ultralytics export onnx (opset 17, imgsz 640)",
+      "export_s": 1.9,
+      "onnx_mb": 12.1,
+      "n_frames": 50,
+      "frames_with_different_box_count": 0,
+      "frames_with_same_count_compared": 44,
+      "max_box_diff_px": 0.000335693359375,
+      "max_conf_diff": 1.0728836059570312e-06,
+      "max_keypoint_diff_px": 0.0003662109375,
+      "latency_pytorch": {
+        "n": 30,
+        "median_ms": 170.4,
+        "p95_ms": 194.1,
+        "mean_ms": 171.5
+      },
+      "latency_onnx": {
+        "n": 30,
+        "median_ms": 107.5,
+        "p95_ms": 123.0,
+        "mean_ms": 107.8
+      }
+    },
+    {
+      "model": "YOLO26n incendie (D-Fire)",
+      "export": "ultralytics export onnx (opset 17, imgsz 640)",
+      "export_s": 1.5,
+      "onnx_mb": 9.8,
+      "n_frames": 50,
+      "frames_with_different_box_count": 0,
+      "frames_with_same_count_compared": 32,
+      "max_box_diff_px": 0.000244140625,
+      "max_conf_diff": 2.086162567138672e-06,
+      "max_keypoint_diff_px": null,
+      "latency_pytorch": {
+        "n": 30,
+        "median_ms": 135.7,
+        "p95_ms": 155.4,
+        "mean_ms": 137.0
+      },
+      "latency_onnx": {
+        "n": 30,
+        "median_ms": 83.4,
+        "p95_ms": 93.1,
+        "mean_ms": 84.2
+      }
+    }
+  ]
+}

@@ -32,3 +32,7 @@ rules-run.log
 rapport_vigilis/
 rapport_pfe/
 ai/runs/
+
+# ai_onnx : modeles exportes (jamais dans Git)
+*.onnx
+ai_onnx/models/

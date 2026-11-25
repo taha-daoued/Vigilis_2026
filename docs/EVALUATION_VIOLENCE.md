@@ -203,3 +203,17 @@ cd ai
 venv\Scripts\python.exe violence\benchmark_speed.py models\videomae_best.pt
 venv\Scripts\python.exe violence\eval_violence_testset.py models\videomae_best.pt data\rlvs\real-life-violence-situations-dataset.zip
 ```
+
+## Export ONNX : parité et vitesse CPU (étape 4, 25/11/2026)
+Mesure seulement : le service IA (`ai/`) reste sur PyTorch. Le pipeline ONNX est dans `ai_onnx/` (venv séparé, mêmes versions de torch, transformers, ultralytics et numpy, plus onnx 1.23, onnxruntime 1.32, onnxscript). Script : `ai_onnx/evaluation/export_onnx.py` ; brut : `reports/data/onnx_parity_latency.json`.
+
+**Conditions** : CPU AMD (8 threads des deux côtés), 3 passes d'échauffement puis 20 (VideoMAE) ou 30 (YOLO) mesures, mêmes entrées, même session. Entrées : vidéos GMDCSA24 de réglage lues en local (aucune image écrite). **Seulement 11 fenêtres VideoMAE** (les vidéos sont courtes ; 20 prévues). Pour YOLO, la même image carrée 640x640 est donnée aux deux : un premier essai avec une image rectangulaire pour PyTorch donnait une fausse parité (écart de prétraitement, pas d'export) et n'est pas retenu.
+
+| Modèle | Parité (écart maximal) | PyTorch médiane / p95 | ONNX médiane / p95 | Gain médian |
+|---|---|---|---|---|
+| VideoMAE A (350 Mo) | logits 2,9e-6 ; probabilité 3,6e-7 ; 0 changement de décision à 0,5 (11 fenêtres) | 3192 / 3369 ms | 3142 / 3283 ms | **1,6 %** (négligeable) |
+| YOLO26n-pose | boîtes 0,0003 px ; confiance 1e-6 ; points clés 0,0004 px ; mêmes nombres de détections (50 images) | 170 / 194 ms | 108 / 123 ms | 37 % |
+| YOLO26n incendie | boîtes 0,0002 px ; confiance 2e-6 ; mêmes nombres de détections (50 images) | 136 / 155 ms | 83 / 93 ms | 39 % |
+
+**Lecture** : la parité est essentiellement exacte pour les trois modèles. L'ONNX accélère les deux YOLO (environ 37-39 %, prétraitement et post-traitement d'ultralytics inclus) mais **pas VideoMAE** (1,6 %, dans le bruit de mesure) : le goulot d'étranglement de la violence reste le calcul du transformeur. L'objectif d'alerte sous 3 s n'est donc pas atteint par l'export seul. Cette latence (3,2 s par fenêtre) est mesurée avec 8 threads dans cette session ; elle diffère des 7,1 s du diagnostic initial, mesurées dans d'autres conditions : ne pas les comparer entre elles.
+Non mesuré : quantification int8, cadence sur le flux réel, B (même architecture que A, mêmes résultats attendus, non exporté). Rien n'est déployé.

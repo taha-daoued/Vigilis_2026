@@ -1,5 +1,9 @@
 # Changelog
 
+## 25/11/2026 : export ONNX, parité et vitesse (étape 4)
+- Nouveau dossier `ai_onnx/` (venv séparé, `ai/` inchangé) et `ai_onnx/evaluation/export_onnx.py` : export de VideoMAE A, YOLO26n-pose et YOLO26n incendie, parité des sorties et latence CPU PyTorch contre ONNX Runtime. `*.onnx` hors git.
+- Résultat : parité quasi exacte pour les trois. Gain de vitesse YOLO environ 37-39 % ; **VideoMAE 1,6 % (négligeable)**. Détails et limites (11 fenêtres, pas d'int8, rien de déployé) dans `docs/EVALUATION_VIOLENCE.md`.
+
 ## 25/11/2026 : regroupement des alertes de violence (étape 3)
 - Contrat `POST /incidents` : champs **facultatifs** `eventId` et `durationS`. Même `eventId` sur la même caméra et le même type = un seul incident, mis à jour (score maximal, durée, nombre de détections). Statut et assignation jamais modifiés ; incident clôturé non rouvert ; sans `eventId`, comportement inchangé.
 - Service IA : `ViolenceDecision` suit un événement (création après les fenêtres consécutives, puis une mise à jour par minute avec le même identifiant tant que la violence continue ; fin après 30 s sans fenêtre positive). Le correctif du 24/11 reste vrai : un nouvel événement exige de nouveau les fenêtres consécutives.
