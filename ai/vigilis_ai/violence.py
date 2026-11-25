@@ -48,8 +48,11 @@ class ViolenceDecision:
         if prob < self.prm.threshold:
             self._streak = []
             return None
+        if now - self._last_alert < self.prm.cooldown_s:
+            self._streak = []                     # pendant le délai on n'accumule rien : après lui, il faut de nouvelles fenêtres
+            return None
         self._streak.append(prob)
-        if len(self._streak) < self.prm.consecutive or now - self._last_alert < self.prm.cooldown_s:
+        if len(self._streak) < self.prm.consecutive:
             return None
         event = ViolenceEvent(round(float(np.mean(self._streak)), 2), len(self._streak))
         self._last_alert = now

@@ -34,6 +34,23 @@ def test_cooldown_bloque_la_seconde_alerte_puis_la_libere():
     assert d.update(0.9, 61) is not None       # après le délai
 
 
+def test_scores_qui_oscillent_autour_du_seuil_ne_declenchent_jamais():
+    d = ViolenceDecision(ViolenceParams(consecutive=2))
+    for i, prob in enumerate([0.9, 0.3, 0.9, 0.3, 0.9, 0.3, 0.9, 0.3]):
+        assert d.update(prob, 5 * i) is None
+
+
+def test_apres_le_cooldown_il_faut_de_nouvelles_fenetres_consecutives():
+    d = ViolenceDecision(ViolenceParams(consecutive=2, cooldown_s=60))
+    d.update(0.9, 0)
+    assert d.update(0.9, 5) is not None        # première alerte
+    for t in (10, 15, 20, 25, 30, 35, 40, 45, 50, 55):
+        assert d.update(0.95, t) is None       # violence continue pendant le délai : rien ne s'accumule
+    assert d.update(0.95, 65) is None          # une seule fenêtre après le délai ne suffit pas
+    ev = d.update(0.95, 70)
+    assert ev is not None and ev.windows_confirmed == 2 and ev.score == 0.95
+
+
 def _feed(mon, seconds, prob_holder, fps=10):
     """Envoie des images noires sur `seconds` secondes simulées ; renvoie les alertes."""
     events, t = [], 0.0
