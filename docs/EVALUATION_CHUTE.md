@@ -93,3 +93,16 @@ venv\Scripts\python.exe -m vigilis_ai.evaluate data\gmdcsa24_eval\final --tuned 
 ```
 Citer : E. Alam, A. Sufian, P. Dutta, M. Leo, I. A. Hameed, « GMDCSA24: A Dataset for Human Fall Detection in
 Videos », Data in Brief, 2024.
+
+## Classifieur appris sur séquences de points (étape 6, 25/11/2026) : non retenu, sujet 4 non lu
+Protocole déclaré et commité **avant** tout résultat : `docs/PROTOCOLE_CHUTE_APPRISE.md` (commit 8c0fbff). Fenêtres de 3 s (pas de 0,5 s) sur les poses en cache, une vingtaine de caractéristiques (angle du tronc, rapport largeur/hauteur, descente du centre, vitesse verticale, énergie de mouvement), forêt aléatoire (RF) ou régression logistique (LR). Validation **par sujet** (entraînement sur deux des sujets 1-3, évaluation sur le troisième), 62 chutes et 61 normales. Point de fonctionnement : au plus 1 fausse alerte sur 61, comme les règles. Script : `ai/evaluation/fall_learned.py` ; décision : `reports/data/fall_learned_decision.json`.
+
+| Méthode | Chutes détectées (sujets 1-3) | Fausses alertes | IC95 du rappel | AUC vidéo [IC95] | Par sujet S1 / S2 / S3 |
+|---|---|---|---|---|---|
+| Règles actuelles (réglées sur ces mêmes sujets) | 34 sur 62 | 1 sur 61 | n.d. | n.d. | n.d. |
+| RF, hors sujet | 34 sur 62 (0,548) | 1 sur 61 | [0,42 ; 0,67] | 0,925 [0,87 ; 0,97] | 10/16, 20/25, 4/21 |
+| LR, hors sujet | 37 sur 62 (0,597) | 1 sur 61 | [0,48 ; 0,72] | 0,890 [0,82 ; 0,95] | 6/16, 22/25, 9/21 |
+
+**Décision (règle fixée avant les résultats : au moins 6 chutes de plus que les règles, soit 40 sur 62)** : le meilleur candidat (LR) en détecte **3 de plus**, ce qui est sous le seuil et dans le bruit (les intervalles se recouvrent largement). **Le classifieur n'est pas retenu ; le sujet 4 n'a pas été lu pour lui** (marqueur `final_learned_done.json` absent) et reste lisible une fois, avec l'avertissement qu'il a déjà été lu deux fois pour les règles.
+**Lecture honnête** : (1) un classifieur appris hors sujet **égale à peu près** les règles réglées sur ces mêmes sujets : cela indique que le plafond vient plutôt de la pose et du cadrage (corps hors champ, chute dans l'axe de la caméra) que du choix règles ou apprentissage ; (2) le résultat varie beaucoup selon le sujet (S3 : 4 à 9 chutes sur 21, S2 : 20 à 22 sur 25), signe d'un écart de domaine entre personnes et scènes ; (3) l'AUC de 0,89 à 0,93 montre que le score sépare assez bien chutes et activités, mais le seuil à une fausse alerte sur 61 coûte cher en rappel ; (4) le seuil est choisi sur les scores hors-échantillon cumulés (légèrement optimiste, déclaré).
+**Limites** : 62 chutes seulement, une dizaine de caractéristiques simples, pas de règle d'immobilité longue (10 s en usage réel), vidéos courtes dans un logement. Rien n'est branché dans le service IA.

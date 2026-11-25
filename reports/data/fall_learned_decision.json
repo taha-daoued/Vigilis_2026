@@ -1,0 +1,77 @@
+{
+  "rules": {
+    "tp": 34,
+    "n_pos": 62,
+    "fp": 1,
+    "n_neg": 61
+  },
+  "candidates": {
+    "RF": {
+      "threshold": 0.9411,
+      "tp": 34,
+      "n_pos": 62,
+      "fp": 1,
+      "n_neg": 61,
+      "tpr": 0.548,
+      "tpr_ci95": [
+        0.42,
+        0.672
+      ],
+      "auc": 0.925,
+      "auc_ci95": [
+        0.874,
+        0.965
+      ],
+      "per_subject": {
+        "S1": {
+          "tp": 10,
+          "n_pos": 16
+        },
+        "S2": {
+          "tp": 20,
+          "n_pos": 25
+        },
+        "S3": {
+          "tp": 4,
+          "n_pos": 21
+        }
+      }
+    },
+    "LR": {
+      "threshold": 0.9912,
+      "tp": 37,
+      "n_pos": 62,
+      "fp": 1,
+      "n_neg": 61,
+      "tpr": 0.597,
+      "tpr_ci95": [
+        0.475,
+        0.716
+      ],
+      "auc": 0.89,
+      "auc_ci95": [
+        0.815,
+        0.953
+      ],
+      "per_subject": {
+        "S1": {
+          "tp": 6,
+          "n_pos": 16
+        },
+        "S2": {
+          "tp": 22,
+          "n_pos": 25
+        },
+        "S3": {
+          "tp": 9,
+          "n_pos": 21
+        }
+      }
+    }
+  },
+  "best": "LR",
+  "extra_falls_vs_rules": 3,
+  "min_extra_required": 6,
+  "subject4_read_allowed": false,
+  "n_windows_train_all": 1129
+}

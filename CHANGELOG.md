@@ -1,5 +1,9 @@
 # Changelog
 
+## 25/11/2026 : classifieur de chute sur séquences de points (étape 6) : non retenu
+- Protocole déclaré avant les résultats (`docs/PROTOCOLE_CHUTE_APPRISE.md`), `ai/evaluation/fall_learned.py` (fenêtres de 3 s, RF et LR, validation par sujet, garde-fou sur la lecture du sujet 4).
+- Sujets 1-3 hors sujet : RF 34/62 et LR 37/62 à 1 fausse alerte sur 61, contre 34/62 pour les règles ; il fallait +6. **Non retenu, sujet 4 non lu**, rien de branché. Détails dans `docs/EVALUATION_CHUTE.md`.
+
 ## 25/11/2026 : fusion pose + vidéo pour la violence (étape 5) : résultat négatif
 - Protocole déclaré avant les résultats (`docs/PROTOCOLE_FUSION_POSE.md`), `ai/evaluation/fusion_pose.py` (caractéristiques de pose, candidats G1, G2, logistique L, règle de décision).
 - Validation : aucun candidat n'atteint +0,03 sur B à 0,9 (meilleur : -0,0375). **Test AIRTLab non lu**, fusion non retenue, rien de branché. Détails dans `docs/EVALUATION_VIOLENCE.md`.
