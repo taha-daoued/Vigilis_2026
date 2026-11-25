@@ -44,7 +44,7 @@ export function AdminAudit() {
 
   return (
     <div className="p-4">
-      <h1 className="text-xl font-bold">Journal d'activité</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Journal d'activité</h1>
       <p className="mt-1 text-sm text-muted">Qui a fait quoi : prise en charge, clôture, résolution, panne simulée, réinitialisation. Alimenté par les actions réelles de la démo.</p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="text-sm font-semibold">Recherche

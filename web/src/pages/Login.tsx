@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { authApi, isMock } from '../services'
 import type { Role } from '../services'
 import { DemoBanner } from '../components/DemoBanner'
+import { BrandMark } from '../components/Icon'
 import { useSession } from '../stores/session'
 
 export function Login() {
@@ -32,33 +33,33 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-full bg-bg text-ink">
+    <div className="hero-bg min-h-full text-ink">
       <DemoBanner />
-      <main className="mx-auto max-w-md px-4 py-10">
-        <Link to="/" className="text-sm text-brand-600 underline">← Accueil</Link>
-        <h1 className="mt-4 text-2xl font-bold">Connexion</h1>
-        <p className="mt-1 text-sm text-muted">
+      <main className="page-enter mx-auto max-w-md px-4 py-10">
+        <Link to="/" className="text-sm font-semibold text-brand-600 hover:underline">← Accueil</Link>
+        <div className="mt-6 flex items-center gap-3"><BrandMark size={44} /><h1 className="text-3xl font-extrabold">Connexion</h1></div>
+        <p className="mt-2 text-sm text-muted">
           {isMock ? 'Authentification simulée en V1 : seuls les deux comptes démo fonctionnent.' : 'Connectez-vous avec votre compte Vigilis.'}
         </p>
         {state.message && <p role="alert" className="mt-4 rounded-lg border border-danger p-3 text-sm font-semibold text-danger">{state.message}</p>}
 
-        <form onSubmit={submit} className="card mt-4 space-y-4 p-4">
+        <form onSubmit={submit} className="card mt-5 space-y-4 p-5">
           <label className="block text-sm font-semibold">
             E-mail
             <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-surface px-3" />
+              className="field" />
           </label>
           <label className="block text-sm font-semibold">
             Mot de passe
             <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-surface px-3" />
+              className="field" />
           </label>
           {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
           <button type="submit" className="btn btn-primary w-full">Se connecter</button>
         </form>
 
-        {isMock && <section className="card mt-4 space-y-3 p-4" aria-labelledby="demo">
-          <h2 id="demo" className="font-bold">Comptes démo</h2>
+        {isMock && <section className="card mt-4 space-y-3 p-5" aria-labelledby="demo">
+          <h2 id="demo" className="text-sm font-bold uppercase tracking-wider text-muted">Comptes démo</h2>
           <div className="flex flex-col gap-2">
             <button className="btn" onClick={() => void loginAs('user').then(() => go('user'))}>Se connecter en tant qu'utilisateur</button>
             <button className="btn" onClick={() => void loginAs('admin').then(() => go('admin'))}>Se connecter en tant qu'admin</button>

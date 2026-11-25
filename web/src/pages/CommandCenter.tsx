@@ -68,10 +68,10 @@ export function CommandCenter() {
       {!supervision && <StatusBar incidents={incidents} cameras={cameras} health={health} />}
       {!supervision && isMock && (
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2" role="group" aria-label="Simulateur d'incidents">
-          <span className="text-xs text-muted">Simulateur : {simRunning ? 'en marche (1 incident / 20-40 s)' : 'en pause'}</span>
-          <button className="btn !min-h-11" onClick={() => setSimRunning(!simRunning)} aria-pressed={!simRunning}>{simRunning ? 'Pause' : 'Reprendre'}</button>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted"><span className={`size-2 rounded-full ${simRunning ? "bg-ok" : "bg-warn"}`} aria-hidden="true" />Simulateur : {simRunning ? 'en marche (1 incident / 20-40 s)' : 'en pause'}</span>
+          <button className="btn btn-sm" onClick={() => setSimRunning(!simRunning)} aria-pressed={!simRunning}>{simRunning ? 'Pause' : 'Reprendre'}</button>
           {SCENARIOS.map((s) => (
-            <button key={s.type} className="btn" onClick={() => void triggerScenario(s.type, cameras)}>Scénario : {s.label}</button>
+            <button key={s.type} className="btn btn-sm" onClick={() => void triggerScenario(s.type, cameras)}>Scénario : {s.label}</button>
           ))}
         </div>
       )}

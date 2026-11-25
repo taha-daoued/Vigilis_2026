@@ -12,14 +12,14 @@ export function UserPrivacy() {
 
   return (
     <section aria-labelledby="priv" className="space-y-4">
-      <h1 id="priv" className="text-xl font-bold">Vie privée</h1>
+      <h1 id="priv" className="text-2xl font-extrabold tracking-tight">Vie privée</h1>
 
-      <div className="card space-y-2 p-4">
+      <div className="card space-y-2 p-5">
         <Switch checked={prefs.gpsConsent === true} onChange={(v) => void prefsApi.update(user.id, { gpsConsent: v })} label="Partager ma position avec Vigilis" description="Consentement révocable à tout moment." />
         {prefs.gpsConsent !== true && <p role="status" className="rounded-lg border border-line p-3 text-sm">Le SOS reste utilisable : il sera envoyé <strong>sans position</strong>. L'équipe sera prévenue, mais ne saura pas où vous êtes.</p>}
       </div>
 
-      <div className="card space-y-2 p-4">
+      <div className="card space-y-2 p-5">
         <h2 className="font-bold">Ce qui est partagé, et avec qui</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li><strong>Position GPS</strong> : envoyée uniquement quand vous déclenchez un SOS, visible par l'équipe de supervision (administrateurs).</li>
@@ -28,7 +28,7 @@ export function UserPrivacy() {
         </ul>
       </div>
 
-      <div className="card space-y-2 p-4">
+      <div className="card space-y-2 p-5">
         <h2 className="flex items-center gap-2 font-bold">Durée de conservation <SimulatedBadge /></h2>
         <p className="text-sm">Indicatif : vos alertes seraient conservées <strong>{prefs.retentionDays} jours</strong>. Valeur simulée en V1, à définir avec le client.</p>
       </div>

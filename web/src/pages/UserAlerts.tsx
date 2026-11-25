@@ -15,7 +15,7 @@ export function UserAlerts() {
 
   return (
     <section aria-labelledby="mes" className="space-y-3">
-      <h1 id="mes" className="text-xl font-bold">Mes alertes</h1>
+      <h1 id="mes" className="text-2xl font-extrabold tracking-tight">Mes alertes</h1>
       {mine.length === 0 ? <p className="card p-4 text-sm text-muted">Aucune alerte envoyée pour l'instant.</p> : (
         <ul className="space-y-2">
           {mine.map((i) => {

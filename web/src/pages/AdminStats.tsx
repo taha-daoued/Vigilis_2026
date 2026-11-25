@@ -48,15 +48,15 @@ export function AdminStats() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
       <div>
-        <h1 className="text-xl font-bold">Statistiques</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Statistiques</h1>
         <p className="text-sm text-muted">Historique des incidents (données simulées). Statistiques du passé : aucune prévision.</p>
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Indicateurs clés">
-        <div className="card p-4"><p className="text-3xl font-extrabold">{incidents.length}</p><p className="text-xs text-muted">incidents enregistrés</p></div>
-        <div className="card p-4"><p className="text-3xl font-extrabold">{s.mean === null ? '—' : formatDuration(s.mean)}</p><p className="text-xs text-muted">délai moyen de prise en charge</p></div>
-        <div className="card p-4">
-          <p className="text-3xl font-extrabold">{s.fa.share === null ? '—' : `${Math.round(s.fa.share * 100)} %`}</p>
+        <div className="card stat-card p-4"><p className="text-3xl font-extrabold tracking-tight">{incidents.length}</p><p className="text-xs text-muted">incidents enregistrés</p></div>
+        <div className="card stat-card p-4"><p className="text-3xl font-extrabold tracking-tight">{s.mean === null ? '—' : formatDuration(s.mean)}</p><p className="text-xs text-muted">délai moyen de prise en charge</p></div>
+        <div className="card stat-card p-4">
+          <p className="text-3xl font-extrabold tracking-tight">{s.fa.share === null ? '—' : `${Math.round(s.fa.share * 100)} %`}</p>
           <p className="text-xs text-muted">de fausses alertes ({s.fa.falseAlarms} sur {s.fa.closed} incidents clos)</p>
           <p className="mt-1 text-xs font-semibold">Indicateur opérationnel, pas une métrique du modèle.</p>
         </div>

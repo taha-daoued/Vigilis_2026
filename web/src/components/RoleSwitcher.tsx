@@ -15,18 +15,20 @@ export function RoleSwitcher() {
     navigate(role === 'admin' ? '/admin' : '/app')
   }
   return (
-    <div role="group" aria-label="Changer de vue (démo)" className="flex items-center gap-1 text-xs">
-      <span className="text-muted">Vue démo :</span>
+    <div role="group" aria-label="Changer de vue (démo)" className="flex items-center gap-2 text-xs">
+      <span className="text-muted">Vue démo</span>
+      <span className="segmented">
       {(['admin', 'user'] as Role[]).map((r) => (
-        <button key={r} aria-pressed={user.role === r} onClick={() => void go(r)} className={`btn !px-2 text-sm ${user.role === r ? '!bg-brand-600 !text-white' : ''}`}>
+        <button key={r} aria-pressed={user.role === r} onClick={() => void go(r)} >
           {r === 'admin' ? 'Admin' : 'Utilisateur'}
         </button>
       ))}
+      </span>
     </div>
   )
 }
 
 export function TourButton() {
   const openTour = useUi((s) => s.openTour)
-  return <button className="btn text-sm" onClick={openTour}>Visite guidée</button>
+  return <button className="btn btn-ghost btn-sm" onClick={openTour}>Visite guidée</button>
 }

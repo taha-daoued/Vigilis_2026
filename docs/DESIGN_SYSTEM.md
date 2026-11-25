@@ -3,7 +3,7 @@
 > Note : le skill `ui-ux-pro-max` n'a **pas** été installé (il impose un CLI npm / plugin tiers externe). Ce design system est donc rédigé à la main selon les règles du prompt (sobre, institutionnel, lisible sous stress, AA). Il pourra être revu avec le skill plus tard.
 
 ## Principes
-- Sobre et institutionnel ; pas d'effets de verre, de néon ni d'animations lourdes.
+- Moderne mais sobre : dégradés discrets, ombres douces, verre léger sur les barres de navigation (jamais porteur d'information) ; pas de néon ni d'animations lourdes.
 - Sombre pour la supervision (`.theme-admin`), clair pour la PWA utilisateur.
 - Un statut ou un type n'est **jamais** porté par la couleur seule : forme + libellé + icône.
 - Cibles tactiles ≥ 44 px, focus visible (anneau 3 px), `prefers-reduced-motion` respecté.
@@ -63,3 +63,12 @@ Palette catégorielle des 4 types vérifiée avec `validate_palette.js` du skill
 | `SimulatedBadge` / `ResolutionBadge` | Étiquette « Simulé » ; résolution avec icône et texte. |
 
 Règle ajoutée : tout indicateur simulé porte le badge « Simulé » ; les barres sont fines (8 px) avec arrondi côté données, texte en jetons de texte (jamais la couleur de la série).
+
+## Refonte UI du 25/11/2026
+- **Boutons** : `.btn` (44 px, retour au survol et à l'appui), `.btn-primary` et `.btn-danger` en dégradé, `.btn-ghost` pour les actions secondaires.
+- **Champs** : `.field` (rayon 12 px, anneau de focus de 4 px). **Cartes** : `.card` avec ombre douce, `.card-interactive` (léger relief au survol).
+- **Navigation** : en-tête admin `.topbar` (verre léger, collant) avec icônes ; barre du bas utilisateur `.bottombar` à icônes, onglet actif en pastille.
+- **Icônes** : `components/Icon.tsx` (SVG en ligne, décoratives ; le libellé texte reste toujours présent). Logo `BrandMark`.
+- **SOS** : halo animé au repos, retour d'appui, anneau de progression inchangé (appui long de 1,5 s).
+- **Accueil et connexion** : halo de fond `.hero-bg`, cartes des quatre déclencheurs d'alerte, parcours en cinq étapes. Apparition douce `.page-enter`, coupée par `prefers-reduced-motion`.
+- Vérifié : 35 tests Vitest, linter et build passent ; rendu contrôlé dans le navigateur (accueil, connexion, admin, utilisateur, mobile 390 px). **Lot 2 (même jour)** : indicateurs `.stat-card`, lignes de la file de priorité `.row-item` (liseré de statut et de sélection), sélecteurs `.select`, boutons `.btn-sm`, sélecteur de vue `.segmented`, notifications `.toast`, navigation admin en icônes sous 1024 px (libellé conservé en `aria-label`). **Non fait** : audit de contraste avec un outil, Lighthouse, retouche fine de l'évaluation, de la détection, du journal et du détail d'incident.

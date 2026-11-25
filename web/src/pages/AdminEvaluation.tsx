@@ -20,7 +20,7 @@ const PRIVACY: [string, string][] = [
 export function AdminEvaluation() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <h1 className="text-xl font-bold">Performance et conformité</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Performance et conformité</h1>
 
       <section aria-labelledby="perf" className="card overflow-x-auto">
         <h2 id="perf" className="p-3 font-bold">Indicateurs prévus</h2>

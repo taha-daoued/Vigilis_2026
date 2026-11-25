@@ -44,7 +44,8 @@ function SosButton({ onTrigger }: { onTrigger: () => void }) {
     <div className="flex flex-col items-center">
       <button
         aria-label="Bouton SOS : maintenir appuyé 1,5 seconde pour envoyer l'alerte"
-        className="relative grid aspect-square w-[min(80vw,20rem)] touch-none select-none place-items-center rounded-full focus-visible:outline-offset-4"
+        data-holding={progress > 0}
+        className="sos-btn relative grid aspect-square w-[min(80vw,20rem)] touch-none select-none place-items-center rounded-full focus-visible:outline-offset-4"
         onPointerDown={begin}
         onPointerUp={stop}
         onPointerLeave={stop}
@@ -53,20 +54,21 @@ function SosButton({ onTrigger }: { onTrigger: () => void }) {
         onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin() } }}
         onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stop() }}
       >
+        <span className="sos-halo" aria-hidden="true" />
         <svg viewBox="0 0 220 220" className="absolute inset-0 -rotate-90" aria-hidden="true">
           <circle cx="110" cy="110" r={R} fill="none" stroke="var(--border)" strokeWidth="10" />
           <circle cx="110" cy="110" r={R} fill="none" stroke="#b91c1c" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
         </svg>
-        <span className="grid size-[80%] place-items-center rounded-full bg-[#b91c1c] text-6xl font-black tracking-wide text-white shadow-lg">SOS</span>
+        <span className="sos-core relative grid size-[80%] place-items-center rounded-full text-6xl font-black tracking-wide text-white">SOS</span>
       </button>
-      <p className="mt-3 text-center text-sm font-semibold">Maintenez 1,5 s pour envoyer l'alerte</p>
+      <p className="mt-4 text-center text-base font-bold">Maintenez 1,5 s pour envoyer l'alerte</p>
       <p className="text-center text-xs text-muted" aria-live="polite">{progress > 0 ? `Envoi dans ${((1 - progress) * HOLD_MS / 1000).toFixed(1)} s…` : 'Appui long (ou touche Espace maintenue)'}</p>
     </div>
   )
 }
 
 function StatePill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
-  return <li className={`rounded-full border px-3 py-1 text-xs font-bold ${ok ? 'border-ok text-ok' : 'border-line text-muted'}`}><span aria-hidden="true">{ok ? '● ' : '○ '}</span>{children}</li>
+  return <li className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${ok ? 'border-ok/50 bg-ok/10 text-ok' : 'border-line bg-surface-2 text-muted'}`}><span aria-hidden="true">{ok ? '● ' : '○ '}</span>{children}</li>
 }
 
 export function UserHome() {
@@ -125,7 +127,7 @@ export function UserHome() {
         </section>
       )}
 
-      <p className="rounded-lg border border-line bg-surface-2 p-3 text-sm font-semibold">
+      <p className="rounded-xl border border-line bg-surface-2 p-3.5 text-sm font-semibold">
         Appelez les secours locaux en cas de danger immédiat. Vigilis ne remplace pas les services d'urgence.
       </p>
     </div>

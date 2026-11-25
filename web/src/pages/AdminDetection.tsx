@@ -55,7 +55,7 @@ export function AdminDetection() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4">
-      <h1 className="text-xl font-bold">Détection : démo du pipeline</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Détection : démo du pipeline</h1>
       <p className="text-sm text-muted">Illustration : l'analyse réelle sera faite par le service IA (YOLO26-pose + MoViNet + règles de chute).</p>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Choix du scénario">

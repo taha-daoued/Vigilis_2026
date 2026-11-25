@@ -21,7 +21,7 @@ const CameraCard = memo(function CameraCard({ cam }: { cam: Camera }) {
   const now = useNow()
   const frame = cam.online ? `il y a ${simulatedFrameAge(cam.id, now)} s (simulé)` : relativeTime(cam.lastFrameAt, now)
   return (
-    <li className="card space-y-1 p-3">
+    <li className="card card-interactive space-y-1 p-4">
       <p className="flex items-center justify-between gap-2 font-bold">{cam.name}
         <span className={`text-sm ${cam.online ? 'text-ok' : 'text-danger'}`}>{cam.online ? '● En ligne' : '⊘ Hors ligne'}</span>
       </p>
@@ -35,7 +35,7 @@ const CameraCard = memo(function CameraCard({ cam }: { cam: Camera }) {
 function ServiceCard({ label, state }: { label: string; state: ServiceState }) {
   const s = STATE[state]
   return (
-    <li className="card flex items-center justify-between gap-2 p-3">
+    <li className="card flex items-center justify-between gap-2 p-4">
       <span className="font-semibold">{label}</span>
       <span className={`flex items-center gap-2 text-sm font-bold ${s.cls}`}><span aria-hidden="true">{s.icon}</span>{s.label} <SimulatedBadge /></span>
     </li>
@@ -64,7 +64,7 @@ export function AdminHealth() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
       <div>
-        <h1 className="text-xl font-bold">Santé du système</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Santé du système</h1>
         <p className="text-sm text-muted">24/7 = architecture cible, pas une garantie de cette démonstration. Les indicateurs ci-dessous sont simulés.</p>
       </div>
 

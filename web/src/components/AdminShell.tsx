@@ -8,6 +8,7 @@ import { useSession } from '../stores/session'
 import { useToasts } from '../stores/toasts'
 import { useUi } from '../stores/ui'
 import { DemoBanner } from './DemoBanner'
+import { BrandMark, Icon, type IconName } from './Icon'
 import { RoleSwitcher, TourButton } from './RoleSwitcher'
 import { Toaster } from './Toaster'
 
@@ -30,13 +31,13 @@ function beep(): void {
   osc.stop(audio.currentTime + 0.18)
 }
 
-const links = [
-  { to: '/admin', label: 'Centre de commande', end: true },
-  { to: '/admin/health', label: 'Santé' },
-  { to: '/admin/stats', label: 'Statistiques' },
-  { to: '/admin/detection', label: 'Détection' },
-  { to: '/admin/evaluation', label: 'Performance et conformité' },
-  { to: '/admin/audit', label: "Journal d'activité" },
+const links: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/admin', label: 'Centre de commande', icon: 'map', end: true },
+  { to: '/admin/health', label: 'Santé', icon: 'pulse' },
+  { to: '/admin/stats', label: 'Statistiques', icon: 'chart' },
+  { to: '/admin/detection', label: 'Détection', icon: 'eye' },
+  { to: '/admin/evaluation', label: 'Performance et conformité', icon: 'check' },
+  { to: '/admin/audit', label: "Journal d'activité", icon: 'doc' },
 ]
 
 function SoundToggle() {
@@ -44,7 +45,7 @@ function SoundToggle() {
   return (
     <button className="btn" aria-pressed={soundOn} onClick={() => { if (!soundOn) unlockAudio(); setSound(!soundOn) }}
       title="Son uniquement pour les SOS et les alertes de violence">
-      {soundOn ? '🔊 Son : activé' : '🔇 Son : muet'}
+      <Icon name={soundOn ? 'volume' : 'mute'} /><span className="hidden xl:inline">{soundOn ? 'Son activé' : 'Son muet'}</span>
     </button>
   )
 }
@@ -95,20 +96,20 @@ export function AdminShell() {
     <div className="theme-admin flex h-full flex-col bg-bg text-ink">
       <DemoBanner />
       {supervision ? (
-        <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
-          <span className="font-extrabold">Vigilis · Salle de supervision</span>
+        <div className="topbar flex items-center gap-3 px-4 py-2">
+          <BrandMark /><span className="font-extrabold">Vigilis · Salle de supervision</span>
           <div className="ml-auto flex items-center gap-2">
             <SoundToggle />
             <button className="btn" onClick={() => setSupervision(false)}>Quitter le mode supervision</button>
           </div>
         </div>
       ) : (
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
-          <span className="text-lg font-extrabold tracking-tight">Vigilis <span className="font-normal text-muted">Admin</span></span>
+        <header className="topbar flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+          <span className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight"><BrandMark />Vigilis <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Admin</span></span>
           <nav aria-label="Navigation administrateur" className="flex flex-wrap gap-1">
             {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `btn !border-transparent ${isActive ? '!bg-brand-600 !text-white' : '!bg-transparent'}`}>
-                {l.label}
+              <NavLink key={l.to} to={l.to} end={l.end} title={l.label} aria-label={l.label} className={({ isActive }) => `btn !min-h-10 !rounded-full !px-3.5 !text-[.85rem] ${isActive ? 'btn-primary' : 'btn-ghost'}`}>
+                <Icon name={l.icon} size={16} /><span className="hidden lg:inline">{l.label}</span>
               </NavLink>
             ))}
           </nav>
@@ -116,14 +117,14 @@ export function AdminShell() {
             <RoleSwitcher />
             <TourButton />
             <SoundToggle />
-            <button className="btn" onClick={() => { navigate('/admin'); setSupervision(true) }}>Mode supervision</button>
-            {isMock && <button className="btn" onClick={reset}>Réinitialiser la démo</button>}
-            <span className="text-sm text-muted">{user?.name}</span>
-            <button className="btn" onClick={() => { logout(); navigate('/') }}>Déconnexion</button>
+            <button className="btn" title="Mode supervision" aria-label="Mode supervision" onClick={() => { navigate('/admin'); setSupervision(true) }}><Icon name="expand" /><span className="hidden xl:inline">Mode supervision</span></button>
+            {isMock && <button className="btn btn-ghost" title="Réinitialiser la démo" aria-label="Réinitialiser la démo" onClick={reset}><Icon name="reset" /><span className="hidden xl:inline">Réinitialiser la démo</span></button>}
+            <span className="hidden rounded-full bg-surface-2 px-3 py-1.5 text-sm font-semibold md:inline">{user?.name}</span>
+            <button className="btn btn-ghost" title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/') }}><Icon name="logout" /><span className="hidden xl:inline">Déconnexion</span></button>
           </div>
         </header>
       )}
-      <main className="min-h-0 flex-1 overflow-auto"><Outlet /></main>
+      <main className="page-enter min-h-0 flex-1 overflow-auto"><Outlet /></main>
       <Toaster />
     </div>
   )

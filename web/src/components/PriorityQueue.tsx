@@ -21,7 +21,7 @@ interface Props {
   onRequestClose: (incident: Incident) => void
 }
 
-const sel = 'min-h-11 rounded-lg border border-line bg-surface px-2 text-sm'
+const sel = 'select'
 
 const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOnMap, onTake, onRequestClose }: {
   i: Incident
@@ -30,8 +30,8 @@ const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOn
   thresholdS: number
 } & Pick<Props, 'onOpen' | 'onShowOnMap' | 'onTake' | 'onRequestClose'>) {
   return (
-    <li className={selected ? 'bg-surface-2' : ''}>
-      <button onClick={() => onOpen(i.id)} aria-current={selected} className="flex min-h-11 w-full flex-col gap-1 px-3 pt-2 text-left hover:bg-surface-2">
+    <li className="row-item" data-selected={selected} data-status={i.status}>
+      <button onClick={() => onOpen(i.id)} aria-current={selected} className="flex min-h-11 w-full flex-col gap-1.5 px-4 pt-3 text-left hover:bg-surface-2/60">
         <span className="flex items-center justify-between gap-2">
           <TypeBadge type={i.type} experimental={i.experimental} />
           <StatusBadge status={i.status} />
@@ -43,10 +43,10 @@ const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOn
         {i.status === 'nouveau' && <WaitCounter receivedAt={i.receivedAt} thresholdS={thresholdS} />}
         {i.status === 'cloture' && i.resolution && <ResolutionBadge resolution={i.resolution} />}
       </button>
-      <div className="flex flex-wrap gap-1.5 px-3 pb-2 pt-1">
-        {i.status === 'nouveau' && <button className="btn !px-2 text-sm" onClick={() => onTake(i)}>Prendre en charge</button>}
-        <button className="btn !px-2 text-sm" disabled={!i.position} title={i.position ? undefined : 'Position non transmise'} onClick={() => onShowOnMap(i.id)}>Voir sur la carte</button>
-        {i.status !== 'cloture' && <button className="btn !px-2 text-sm" onClick={() => onRequestClose(i)}>Clôturer…</button>}
+      <div className="flex flex-wrap gap-1.5 px-4 pb-3 pt-1.5">
+        {i.status === 'nouveau' && <button className="btn btn-primary btn-sm" onClick={() => onTake(i)}>Prendre en charge</button>}
+        <button className="btn btn-sm" disabled={!i.position} title={i.position ? undefined : 'Position non transmise'} onClick={() => onShowOnMap(i.id)}>Voir sur la carte</button>
+        {i.status !== 'cloture' && <button className="btn btn-sm" onClick={() => onRequestClose(i)}>Clôturer…</button>}
       </div>
     </li>
   )
@@ -71,7 +71,7 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
 
   return (
     <section aria-label="File de priorité" className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap gap-2 border-b border-line p-3">
+      <div className="flex flex-wrap gap-2.5 border-b border-line bg-surface-2/40 p-3">
         <label className="text-xs font-semibold text-muted">Type
           <select className={`${sel} mt-0.5 block`} value={type} onChange={(e) => setType(e.target.value as IncidentType | 'tous')}>
             <option value="tous">Tous</option>
@@ -101,7 +101,7 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
         </label>
       </div>
       <ul aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 divide-y divide-line overflow-auto">
-        {rows.length === 0 && <li className="p-4 text-sm text-muted">Aucun incident pour ces filtres.</li>}
+        {rows.length === 0 && <li className="grid place-items-center gap-1 p-8 text-center text-sm text-muted"><span className="text-2xl" aria-hidden="true">✓</span>Aucun incident pour ces filtres.</li>}
         {rows.map((i) => (
           <Row key={i.id} i={i} selected={i.id === selectedId} fresh={freshIds.has(i.id)} thresholdS={waitThresholdS}
             onOpen={onOpen} onShowOnMap={onShowOnMap} onTake={onTake} onRequestClose={onRequestClose} />

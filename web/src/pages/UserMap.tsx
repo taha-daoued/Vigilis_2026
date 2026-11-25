@@ -18,7 +18,7 @@ export function UserMap() {
 
   return (
     <section aria-labelledby="carte" className="space-y-3">
-      <h1 id="carte" className="text-xl font-bold">Carte</h1>
+      <h1 id="carte" className="text-2xl font-extrabold tracking-tight">Carte</h1>
       <div className="h-[50vh] overflow-hidden rounded-xl border border-line">
         <MapContainer center={[pos.displayPosition.lat, pos.displayPosition.lng]} zoom={16} className="vg-map h-full w-full" aria-label="Carte autour de moi">
           <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
