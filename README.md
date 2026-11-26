@@ -22,7 +22,7 @@ cd backend && venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 # terminal 2 : frontend connecté (http://localhost:5173)
 cd web && npm run dev:live
 ```
-Connexion avec un vrai compte Firebase (le rôle `admin` est posé avec `python -m scripts.set_role <email> admin`). L'admin voit tous les incidents et peut les prendre en charge ou les clôturer ; l'utilisateur voit les siens. Actualisation toutes les 2,5 s (le WebSocket n'est pas encore fait). Caméras, santé détaillée, simulateur et statistiques de caméra restent vides ou désactivés tant que le service IA n'est pas branché.
+Connexion avec un vrai compte Firebase (le rôle `admin` est posé avec `python -m scripts.set_role <email> admin`). L'admin voit tous les incidents et peut les prendre en charge ou les clôturer ; l'utilisateur voit les siens. Administrateur : mise à jour par WebSocket (`/ws`, signal « changed » puis relecture de l'API), avec repli sur une interrogation toutes les 2,5 s. Caméras, santé détaillée, simulateur et statistiques de caméra restent vides ou désactivés tant que le service IA n'est pas branché.
 
 ## Service IA (détection de chute par webcam)
 Prérequis : `ai/.env` (voir `ai/.env.example`, clé = `AI_API_KEY` de `backend/.env`) et le modèle `ai/models/yolo26n-pose.pt` (non versionné).

@@ -45,7 +45,7 @@ React 19, Vite 8, TypeScript strict, Tailwind v4, Leaflet, Zustand, PWA (hors li
 - **Utilisateur** : bouton SOS (appui long 1,5 s) avec position GPS consentie et révocable, suivi en direct,
   historique, confidentialité, contacts.
 - **Mode connecté** : bandeau vert « backend FastAPI et Firestore réels », contrôles de démonstration masqués.
-  Actualisation toutes les 2,5 s (le WebSocket n'est pas encore fait). Caméras et santé détaillée vides tant
+  Administrateur : signal WebSocket du backend (`/ws`) puis relecture de l'API, avec repli sur une interrogation toutes les 2,5 s si le WebSocket tombe ; utilisateur simple : interrogation toutes les 2,5 s. Caméras et santé détaillée vides tant
   que le service IA n'est pas branché à une caméra configurée.
 - Voir aussi `docs/DESIGN_SYSTEM.md` (couleurs, formes, accessibilité) et `docs/DEMO_SCRIPT.md` (démo de 5 minutes).
 
@@ -167,7 +167,7 @@ Sous Windows, l'émulateur Firestore demande un dossier temporaire court pour Ja
 - Le score d'une alerte est un indicateur des règles, pas une probabilité.
 - Violence : non évaluée sur des vidéos réalistes ou maison ; pas de temps réel sur CPU (7,1 s par clip) ; branchée mais non testée en
   direct sur webcam ; la pose et la violence ensemble ralentissent le traitement (CPU partagé).
-- Pas de WebSocket (actualisation toutes les 2,5 s), pas de notifications FCM/e-mail, connexion Google non branchée
+- WebSocket réservé aux administrateurs, un seul processus backend, jeton vérifié seulement à l'ouverture ; pas de notifications FCM/e-mail, connexion Google non branchée
   dans l'interface, pas d'image d'incident (stockage non décidé), préférences de confidentialité gardées dans le
   navigateur, règles Firestore non déployées.
 - « 24/7 » est une architecture cible, pas une garantie démontrée.

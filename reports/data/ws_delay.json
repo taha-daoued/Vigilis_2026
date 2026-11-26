@@ -1,0 +1,11 @@
+{
+  "n": 200,
+  "clients": 1,
+  "unit": "ms",
+  "from": "début du POST /incidents",
+  "to": "signal reçu (dernier client)",
+  "median": 9.33,
+  "p95": 13.31,
+  "max": 16.86,
+  "conditions": "même machine, dépôt en mémoire, sans Firestore ni réseau ; borne basse, pas la latence de démonstration"
+}
