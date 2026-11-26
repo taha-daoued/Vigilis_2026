@@ -3,7 +3,8 @@ import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { DEFAULT_PREFS } from '../../lib/seeds'
 import type { AuthApi, IncidentsApi, PrefsApi, Services, SosApi } from '../api'
 import type { AlertLog, Incident, PrivacyPrefs, Role, SystemHealth, User } from '../types'
-import { apiFetch, firebaseAuth } from './client'
+import { API_URL, apiFetch, firebaseAuth } from './client'
+import { RealtimeClient } from './realtime'
 
 const USER_KEY = 'vigilis.http.user'
 const PREFS_KEY = 'vigilis.http.prefs'
@@ -24,10 +25,38 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-/** Écrans abonnés. Le serveur n'a pas encore de WebSocket : on interroge l'API toutes les 2,5 s (V2 : WebSocket). */
+/**
+ * Écrans abonnés. Administrateur : le serveur envoie un signal par WebSocket (services/http/realtime.ts) et l'écran relit l'API.
+ * Repli : sans WebSocket (utilisateur simple, serveur coupé), on interroge l'API toutes les 2,5 s ; avec WebSocket ouvert, une
+ * relecture toutes les 30 s suffit comme filet de sécurité.
+ */
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setInterval> | undefined
 const notify = () => listeners.forEach((l) => l())
+const POLL_FALLBACK_MS = 2500
+const POLL_WITH_SOCKET_MS = 30000
+
+let socketClient: RealtimeClient | undefined
+function realtime(): RealtimeClient {
+  socketClient ??= new RealtimeClient({
+    url: `${API_URL.replace(/^http/, 'ws')}/ws`,
+    getToken: async () => {
+      const a = firebaseAuth()
+      await a.authStateReady()
+      return a.currentUser?.getIdToken()
+    },
+    onSignal: notify,
+    onState: () => applyPolling(), // l'état du WebSocket change la cadence de l'interrogation
+  })
+  return socketClient
+}
+
+function applyPolling() {
+  if (timer) clearInterval(timer)
+  timer = undefined
+  if (!listeners.size) return
+  timer = setInterval(notify, socketClient?.state === 'open' ? POLL_WITH_SOCKET_MS : POLL_FALLBACK_MS)
+}
 
 const FIREBASE_ERRORS: Record<string, string> = {
   'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
@@ -55,6 +84,7 @@ const auth: AuthApi = {
     throw new Error('Non disponible en mode connecté : utilisez un vrai compte.')
   },
   logout() {
+    socketClient?.stop() // plus de connexion temps réel pour un compte déconnecté
     try {
       localStorage.removeItem(USER_KEY)
     } catch {
@@ -78,7 +108,9 @@ const incidents: IncidentsApi = {
     const apiUp = await apiFetch<{ status: string }>('/health')
       .then((h) => h.status === 'ok')
       .catch(() => false)
-    return { aiService: 'inactif', api: apiUp ? 'actif' : 'inactif', realtime: 'degrade', lastLatencyMs: null }
+    // Temps réel : actif si le WebSocket est ouvert, sinon dégradé (l'interrogation périodique prend le relais).
+    const realtimeState = socketClient?.state === 'open' ? 'actif' : 'degrade'
+    return { aiService: 'inactif', api: apiUp ? 'actif' : 'inactif', realtime: realtimeState, lastLatencyMs: null }
   },
   async setStatus(id, status, _actor, resolution) {
     if (status === 'cloture' && !resolution) throw new Error('Résolution obligatoire à la clôture (confirmé ou fausse alerte).')
@@ -97,12 +129,13 @@ const incidents: IncidentsApi = {
   },
   subscribe(listener) {
     listeners.add(listener)
-    if (!timer) timer = setInterval(notify, 2500)
+    if (auth.current()?.role === 'admin') realtime().start() // sans effet s'il tourne déjà
+    applyPolling()
     return () => {
       listeners.delete(listener)
-      if (!listeners.size && timer) {
-        clearInterval(timer)
-        timer = undefined
+      if (!listeners.size) {
+        socketClient?.stop()
+        applyPolling()
       }
     }
   },
