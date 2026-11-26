@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.auth import require_ai_key
 from app.models import DetectionRequest
+from app.realtime import RealtimeHub, get_hub
 from app.repository import AlertRepository
 from app.sos import get_repository
 
@@ -47,12 +48,18 @@ def merge_into_open_incident(repo: AlertRepository, incident: dict, body: Detect
 
 
 @router.post("/incidents", dependencies=[Depends(require_ai_key)])
-def create_detection(body: DetectionRequest, repo: AlertRepository = Depends(get_repository)):
+def create_detection(
+    body: DetectionRequest,
+    repo: AlertRepository = Depends(get_repository),
+    hub: RealtimeHub = Depends(get_hub),
+):
     now = datetime.now(timezone.utc)
     if body.event_id:  # un événement qui dure : on met à jour l'incident ouvert au lieu d'en créer un autre
         open_incident = repo.find_open_event(body.camera_id, body.type, body.event_id)
         if open_incident:
-            return merge_into_open_incident(repo, open_incident, body, now)
+            response = merge_into_open_incident(repo, open_incident, body, now)
+            hub.notify()  # prévient les administrateurs connectés en WebSocket
+            return response
     existing = repo.find_recent_detection(body.camera_id, body.type, now - DEDUP_WINDOW)
     if existing:
         return JSONResponse({"id": existing["id"], "status": "nouveau", "duplicate": True})
@@ -80,4 +87,5 @@ def create_detection(body: DetectionRequest, repo: AlertRepository = Depends(get
         alert["experimental"] = True  # module facultatif, jamais présenté comme fiable
     log = {"kind": "detection", "action": f"Détection {body.type} (score {body.score:.2f})", "actor": "service-ia", "at": now}
     alert_id = repo.create_alert(alert, log)
+    hub.notify()
     return JSONResponse({"id": alert_id, "status": "nouveau", "duplicate": False}, status_code=status.HTTP_201_CREATED)

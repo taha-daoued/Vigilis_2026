@@ -2,9 +2,6 @@
 import threading
 from contextlib import asynccontextmanager
 
-import threading
-from contextlib import asynccontextmanager
-
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,6 +9,8 @@ from app.auth import CurrentUser, require_user
 from app.config import get_settings
 from app.detections import router as detections_router
 from app.incidents import router as incidents_router
+from app.realtime import RealtimeHub
+from app.realtime import router as realtime_router
 from app.sos import router as sos_router
 from app.sos import warm_up_repository
 
@@ -43,9 +42,11 @@ def create_app(warm_up: bool = False) -> FastAPI:
         """Renvoie l'identité vérifiée : le frontend s'en sert pour connaître son rôle."""
         return {"uid": user.uid, "email": user.email, "role": user.role}
 
+    app.state.hub = RealtimeHub()  # administrateurs connectés en WebSocket (voir app/realtime.py)
     app.include_router(sos_router)
     app.include_router(incidents_router)
     app.include_router(detections_router)
+    app.include_router(realtime_router)
     return app
 
 

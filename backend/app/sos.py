@@ -10,6 +10,7 @@ from app.auth import CurrentUser, require_user
 from app.config import Settings, get_settings
 from app.models import SosRequest
 from app.cache import CachedRepository, FirestoreChangeSource
+from app.realtime import RealtimeHub, get_hub
 from app.repository import AlertRepository, FirestoreRepository
 
 router = APIRouter()
@@ -55,6 +56,7 @@ def send_sos(
     body: SosRequest,
     user: CurrentUser = Depends(require_user),
     repo: AlertRepository = Depends(get_repository),
+    hub: RealtimeHub = Depends(get_hub),
 ):
     now = datetime.now(timezone.utc)
     existing = repo.find_recent_new_sos(user.uid, now - DEDUP_WINDOW)
@@ -75,4 +77,5 @@ def send_sos(
     }
     log = {"kind": "sos", "action": "SOS reçu", "actor": user.uid, "at": now}
     alert_id = repo.create_alert(alert, log)
+    hub.notify()  # prévient les administrateurs connectés en WebSocket
     return JSONResponse({"id": alert_id, "status": "nouveau", "duplicate": False}, status_code=status.HTTP_201_CREATED)

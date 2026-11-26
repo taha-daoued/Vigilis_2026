@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.auth import CurrentUser, require_admin, require_user
 from app.models import StatusUpdate
+from app.realtime import RealtimeHub, get_hub
 from app.repository import AlertRepository
 from app.sos import get_repository
 
@@ -54,6 +55,7 @@ def update_status(
     body: StatusUpdate,
     admin: CurrentUser = Depends(require_admin),
     repo: AlertRepository = Depends(get_repository),
+    hub: RealtimeHub = Depends(get_hub),
 ):
     alert = repo.get_alert(incident_id)
     if alert is None:
@@ -64,6 +66,7 @@ def update_status(
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
     repo.update_alert(incident_id, fields, logs)
+    hub.notify()  # les autres administrateurs voient le changement de statut sans attendre
     return serialize({**alert, **fields})
 
 

@@ -22,7 +22,7 @@ class InMemoryRepository:
 
     def find_recent_new_sos(self, uid: str, since: datetime) -> dict | None:
         for aid, a in self.alerts.items():
-            if a["userId"] == uid and a["type"] == "sos" and a["status"] == "nouveau" and a["receivedAt"] >= since:
+            if a.get("userId") == uid and a["type"] == "sos" and a["status"] == "nouveau" and a["receivedAt"] >= since:
                 return {"id": aid, **a}
         return None
 
