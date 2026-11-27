@@ -8,6 +8,7 @@ import { useSession } from '../stores/session'
 import { useToasts } from '../stores/toasts'
 import { useUi } from '../stores/ui'
 import { DemoBanner } from './DemoBanner'
+import { ThemeToggle } from './ThemeToggle'
 import { BrandMark, Icon, type IconName } from './Icon'
 import { RoleSwitcher, TourButton } from './RoleSwitcher'
 import { Toaster } from './Toaster'
@@ -45,7 +46,7 @@ function SoundToggle() {
   return (
     <button className="btn" aria-pressed={soundOn} onClick={() => { if (!soundOn) unlockAudio(); setSound(!soundOn) }}
       title="Son uniquement pour les SOS et les alertes de violence">
-      <Icon name={soundOn ? 'volume' : 'mute'} /><span className="hidden xl:inline">{soundOn ? 'Son activé' : 'Son muet'}</span>
+      <Icon name={soundOn ? 'volume' : 'mute'} /><span className="hidden min-[1800px]:inline">{soundOn ? 'Son activé' : 'Son muet'}</span>
     </button>
   )
 }
@@ -93,7 +94,7 @@ export function AdminShell() {
   }
 
   return (
-    <div className="theme-admin flex h-full flex-col bg-bg text-ink">
+    <div className="flex h-full flex-col bg-bg text-ink">
       <DemoBanner />
       {supervision ? (
         <div className="topbar flex items-center gap-3 px-4 py-2">
@@ -104,23 +105,24 @@ export function AdminShell() {
           </div>
         </div>
       ) : (
-        <header className="topbar flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+        <header className="topbar flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
           <span className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight"><BrandMark />Vigilis <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Admin</span></span>
           <nav aria-label="Navigation administrateur" className="flex flex-wrap gap-1">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} title={l.label} aria-label={l.label} className={({ isActive }) => `btn !min-h-10 !rounded-full !px-3.5 !text-[.85rem] ${isActive ? 'btn-primary' : 'btn-ghost'}`}>
-                <Icon name={l.icon} size={16} /><span className="hidden lg:inline">{l.label}</span>
+                {({ isActive }) => (<><Icon name={l.icon} size={16} /><span className={isActive ? 'hidden lg:inline' : 'hidden min-[1800px]:inline'}>{l.label}</span></>)}
               </NavLink>
             ))}
           </nav>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <RoleSwitcher />
-            <TourButton />
+            <TourButton compact />
+            <ThemeToggle />
             <SoundToggle />
-            <button className="btn" title="Mode supervision" aria-label="Mode supervision" onClick={() => { navigate('/admin'); setSupervision(true) }}><Icon name="expand" /><span className="hidden xl:inline">Mode supervision</span></button>
-            {isMock && <button className="btn btn-ghost" title="Réinitialiser la démo" aria-label="Réinitialiser la démo" onClick={reset}><Icon name="reset" /><span className="hidden xl:inline">Réinitialiser la démo</span></button>}
-            <span className="hidden rounded-full bg-surface-2 px-3 py-1.5 text-sm font-semibold md:inline">{user?.name}</span>
-            <button className="btn btn-ghost" title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/') }}><Icon name="logout" /><span className="hidden xl:inline">Déconnexion</span></button>
+            <button className="btn" title="Mode supervision" aria-label="Mode supervision" onClick={() => { navigate('/admin'); setSupervision(true) }}><Icon name="expand" /><span className="hidden min-[1800px]:inline">Mode supervision</span></button>
+            {isMock && <button className="btn btn-ghost" title="Réinitialiser la démo" aria-label="Réinitialiser la démo" onClick={reset}><Icon name="reset" /><span className="hidden min-[1800px]:inline">Réinitialiser la démo</span></button>}
+            <span className="hidden rounded-full bg-surface-2 px-3 py-1.5 text-sm font-semibold min-[1800px]:inline">{user?.name}</span>
+            <button className="btn btn-ghost" title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/') }}><Icon name="logout" /><span className="hidden min-[1800px]:inline">Déconnexion</span></button>
           </div>
         </header>
       )}

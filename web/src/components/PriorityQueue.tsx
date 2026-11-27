@@ -21,7 +21,8 @@ interface Props {
   onRequestClose: (incident: Incident) => void
 }
 
-const sel = 'select'
+const sel = 'select w-full'
+const PAGE = 50 // lignes affichées d'un coup : au-delà, le rendu devient lent
 
 const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOnMap, onTake, onRequestClose }: {
   i: Incident
@@ -57,6 +58,8 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
   const [status, setStatus] = useState<StatusFilter>('actifs')
   const [sort, setSort] = useState<Sort>('priorite')
 
+  const [limit, setLimit] = useState(PAGE)
+
   const rows = useMemo(() => {
     const filtered = incidents.filter(
       (i) => (type === 'tous' || i.type === type) && (status === 'tous' ? true : status === 'actifs' ? i.status !== 'cloture' : i.status === status),
@@ -71,29 +74,29 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
 
   return (
     <section aria-label="File de priorité" className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap gap-2.5 border-b border-line bg-surface-2/40 p-3">
+      <div className="grid grid-cols-2 gap-2.5 border-b border-line bg-surface-2/40 p-3">
         <label className="text-xs font-semibold text-muted">Type
-          <select className={`${sel} mt-0.5 block`} value={type} onChange={(e) => setType(e.target.value as IncidentType | 'tous')}>
+          <select className={`${sel} mt-1 block`} value={type} onChange={(e) => setType(e.target.value as IncidentType | 'tous')}>
             <option value="tous">Tous</option>
             {(Object.keys(TYPE_LABEL) as IncidentType[]).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
           </select>
         </label>
         <label className="text-xs font-semibold text-muted">Statut
-          <select className={`${sel} mt-0.5 block`} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
+          <select className={`${sel} mt-1 block`} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
             <option value="actifs">À traiter (nouveau + en cours)</option>
             <option value="tous">Tous</option>
             {(Object.keys(STATUS_LABEL) as IncidentStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
         </label>
         <label className="text-xs font-semibold text-muted">Tri
-          <select className={`${sel} mt-0.5 block`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <select className={`${sel} mt-1 block`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             <option value="priorite">Priorité (SOS, score, ancienneté)</option>
             <option value="recent">Plus récent</option>
             <option value="score">Score décroissant</option>
           </select>
         </label>
-        <label className="text-xs font-semibold text-muted">Seuil d'attente
-          <select className={`${sel} mt-0.5 block`} value={waitThresholdS} onChange={(e) => onThresholdChange(Number(e.target.value))}>
+        <label className="text-xs font-semibold text-muted">Attente maximale
+          <select className={`${sel} mt-1 block`} value={waitThresholdS} onChange={(e) => onThresholdChange(Number(e.target.value))}>
             <option value={60}>1 min</option>
             <option value={120}>2 min (défaut)</option>
             <option value={300}>5 min</option>
@@ -102,10 +105,15 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
       </div>
       <ul aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 divide-y divide-line overflow-auto">
         {rows.length === 0 && <li className="grid place-items-center gap-1 p-8 text-center text-sm text-muted"><span className="text-2xl" aria-hidden="true">✓</span>Aucun incident pour ces filtres.</li>}
-        {rows.map((i) => (
+        {rows.slice(0, limit).map((i) => (
           <Row key={i.id} i={i} selected={i.id === selectedId} fresh={freshIds.has(i.id)} thresholdS={waitThresholdS}
             onOpen={onOpen} onShowOnMap={onShowOnMap} onTake={onTake} onRequestClose={onRequestClose} />
         ))}
+        {rows.length > limit && (
+          <li className="p-3">
+            <button className="btn w-full" onClick={() => setLimit(limit + PAGE)}>Afficher plus ({rows.length - limit} restants)</button>
+          </li>
+        )}
       </ul>
     </section>
   )

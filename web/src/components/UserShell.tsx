@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { startDataSync } from '../stores/data'
 import { useSession } from '../stores/session'
 import { DemoBanner } from './DemoBanner'
+import { ThemeToggle } from './ThemeToggle'
 import { BrandMark, Icon, type IconName } from './Icon'
 import { RoleSwitcher, TourButton } from './RoleSwitcher'
 
@@ -28,6 +29,7 @@ export function UserShell() {
           <div className="flex flex-wrap items-center gap-2">
             <RoleSwitcher />
             <TourButton />
+            <ThemeToggle />
             <button className="btn btn-ghost text-sm" onClick={() => { logout(); navigate('/') }}><Icon name="logout" />Déconnexion</button>
           </div>
         </header>

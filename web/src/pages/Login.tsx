@@ -4,6 +4,7 @@ import { authApi, isMock } from '../services'
 import type { Role } from '../services'
 import { DemoBanner } from '../components/DemoBanner'
 import { BrandMark } from '../components/Icon'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { useSession } from '../stores/session'
 
 export function Login() {
@@ -36,7 +37,7 @@ export function Login() {
     <div className="hero-bg min-h-full text-ink">
       <DemoBanner />
       <main className="page-enter mx-auto max-w-md px-4 py-10">
-        <Link to="/" className="text-sm font-semibold text-brand-600 hover:underline">← Accueil</Link>
+        <div className="flex items-center justify-between"><Link to="/" className="text-sm font-semibold text-brand-600 hover:underline">← Accueil</Link><ThemeToggle /></div>
         <div className="mt-6 flex items-center gap-3"><BrandMark size={44} /><h1 className="text-3xl font-extrabold">Connexion</h1></div>
         <p className="mt-2 text-sm text-muted">
           {isMock ? 'Authentification simulée en V1 : seuls les deux comptes démo fonctionnent.' : 'Connectez-vous avec votre compte Vigilis.'}

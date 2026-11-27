@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { DemoBanner } from '../components/DemoBanner'
 import { BrandMark, Icon, type IconName } from '../components/Icon'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { TourButton } from '../components/RoleSwitcher'
 import { tourAlreadySeen, useUi } from '../stores/ui'
 
@@ -29,7 +30,7 @@ export function Home() {
     <div className="hero-bg min-h-full text-ink">
       <DemoBanner />
       <main className="page-enter mx-auto max-w-5xl px-4 py-10 sm:py-14">
-        <div className="flex items-center gap-3"><BrandMark size={44} /><span className="text-xl font-extrabold tracking-tight">Vigilis</span></div>
+        <div className="flex items-center gap-3"><BrandMark size={44} /><span className="text-xl font-extrabold tracking-tight">Vigilis</span><span className="ml-auto"><ThemeToggle /></span></div>
         <h1 className="mt-8 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
           Détecter tôt, <span className="bg-gradient-to-r from-brand-500 to-[#7c3aed] bg-clip-text text-transparent">alerter vite.</span>
         </h1>

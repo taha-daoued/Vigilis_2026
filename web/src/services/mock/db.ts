@@ -1,6 +1,7 @@
 // Base en mémoire + localStorage, partagée entre onglets (BroadcastChannel + événement « storage »).
 import { SYSTEM_ACTOR, seedState } from '../../lib/seeds'
 import type { DbState } from '../types'
+import { applyRetention } from './retention'
 
 export const STORAGE_KEY = 'vigilis.demo.v2'
 const CHANNEL = 'vigilis-demo'
@@ -8,7 +9,7 @@ const CHANNEL = 'vigilis-demo'
 function readStorage(): DbState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as DbState) : null
+    return raw ? applyRetention(JSON.parse(raw) as DbState) : null
   } catch {
     return null
   }
@@ -50,7 +51,7 @@ export const db = {
   update(mutator: (draft: DbState) => void): void {
     const next: DbState = structuredClone(state)
     mutator(next)
-    state = next
+    state = applyRetention(next)
     writeStorage(state)
     channel?.postMessage('changed')
     notify()

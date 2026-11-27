@@ -19,7 +19,7 @@
   --color-incendie: #c2410c;
 }
 
-/* Jetons sémantiques : clair par défaut (PWA utilisateur), sombre pour la supervision */
+/* Jetons sémantiques : clair par défaut, sombre avec data-theme='dark' sur <html> (voir ThemeToggle) */
 :root {
   --bg: #f4f6fb;
   --surface: #ffffff;
@@ -32,7 +32,7 @@
   --warn: #b45309;
   --danger: #b91c1c;
 }
-.theme-admin {
+:root[data-theme='dark'] {
   --bg: #0b1220;
   --surface: #111a2e;
   --surface-2: #1b2740;
@@ -147,6 +147,13 @@ h1, h2, h3 { letter-spacing: -.02em; }
 /* Notifications */
 @keyframes vg-toast { from { opacity: 0; transform: translateX(16px) scale(.98); } to { opacity: 1; transform: none; } }
 .toast { animation: vg-toast .25s ease-out both; border-left: 4px solid var(--color-brand-500); }
+
+/* Mode sombre : carte assombrie (les marqueurs gardent leurs couleurs) et liens plus lisibles */
+:root[data-theme='dark'] .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7); }
+:root[data-theme='dark'] .leaflet-bar a { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+:root[data-theme='dark'] .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text-muted); }
+:root[data-theme='dark'] .leaflet-control-attribution a { color: var(--color-brand-300); }
+:root[data-theme='dark'] .text-brand-600 { color: var(--color-brand-300); }
 
 /* Apparition douce des pages */
 @keyframes vg-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

@@ -1,6 +1,7 @@
 import { Route, BrowserRouter, Routes } from 'react-router-dom'
 import { AdminShell } from './components/AdminShell'
 import { RoleGuard } from './components/RoleGuard'
+import { ThemeSync } from './components/ThemeToggle'
 import { Tour } from './components/Tour'
 import { UserShell } from './components/UserShell'
 import { AdminAudit } from './pages/AdminAudit'
@@ -21,6 +22,7 @@ import { UserPrivacy } from './pages/UserPrivacy'
 export default function App() {
   return (
     <BrowserRouter>
+      <ThemeSync />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
