@@ -4,7 +4,7 @@ import { STATUS_LABEL, TYPE_LABEL, relativeTime } from '../lib/format'
 import { comparePriority } from '../lib/priority'
 import type { Incident, IncidentStatus, IncidentType } from '../services'
 import { SITUATION_LABEL } from '../lib/tracking'
-import { aiDetected } from '../lib/report'
+import { aiDetected, formatDay } from '../lib/report'
 import { ResolutionBadge, StatusBadge, TypeBadge } from './badges'
 import { Icon } from './Icon'
 import { WaitCounter } from './WaitCounter'
@@ -40,7 +40,7 @@ const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOn
         <span className="flex items-center gap-2">
           <TypeBadge type={i.type} experimental={i.experimental} />
           <span className="truncate text-xs text-muted">
-            {relativeTime(i.createdAt)} · {i.source === 'temoin' ? `témoin · ${i.hasVideo ? 'vidéo' : 'sans vidéo'} · ${i.verdict ? 'vérifié' : 'à vérifier'}${aiDetected(i).length ? ` · IA : ${aiDetected(i).map((k) => TYPE_LABEL[k]).join(', ')}` : ''}` : i.score === undefined ? 'sans IA' : `score ${i.score.toFixed(2)}`}{!i.position && ' · sans position'}
+            {relativeTime(i.createdAt)} · {i.source === 'temoin' ? `${i.deferred && i.incidentDate ? `après coup · daté du ${formatDay(i.incidentDate)} · ` : ''}témoin · ${i.hasVideo ? 'vidéo' : 'sans vidéo'} · ${i.verdict ? 'vérifié' : 'à vérifier'}${aiDetected(i).length ? ` · IA : ${aiDetected(i).map((k) => TYPE_LABEL[k]).join(', ')}` : ''}` : i.score === undefined ? 'sans IA' : `score ${i.score.toFixed(2)}`}{!i.position && ' · sans position'}
           </span>
           <span className="ml-auto shrink-0"><StatusBadge status={i.status} /></span>
         </span>
@@ -50,7 +50,8 @@ const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOn
         </span>
       </button>
       <div className="flex items-center gap-1.5 px-4 pb-2 pt-1">
-        {i.status === 'nouveau' && <WaitCounter receivedAt={i.receivedAt} thresholdS={thresholdS} compact />}
+        {i.status === 'nouveau' && !i.deferred && <WaitCounter receivedAt={i.receivedAt} thresholdS={thresholdS} compact />}
+        {i.deferred && i.status !== 'cloture' && <span className="rounded border border-line bg-surface-2 px-1.5 py-0.5 text-xs font-semibold text-muted">Après coup · non urgent</span>}
         {i.status === 'cloture' && i.resolution && <ResolutionBadge resolution={i.resolution} />}
         <span className="ml-auto flex shrink-0 gap-1.5">
           {i.status === 'nouveau' && <button className="btn btn-primary btn-sm" onClick={() => onTake(i)}>Prendre en charge</button>}
@@ -81,7 +82,7 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
     return [...filtered].sort(cmp[sort])
   }, [incidents, type, status, sort])
 
-  const newCount = rows.filter((i) => i.status === 'nouveau').length
+  const newCount = rows.filter((i) => i.status === 'nouveau' && !i.deferred).length
 
   return (
     <section aria-label="File de priorité" className="flex h-full min-h-0 flex-col">

@@ -5,7 +5,17 @@ export const MAX_SECONDS = 15
 export const MAX_BYTES = 30 * 1024 * 1024
 export const MAX_PER_HOUR = 3
 export const RETENTION_MS = 7 * 86_400_000
-export const WITNESS_TYPES: WitnessType[] = ['incendie', 'violence', 'chute', 'autre']
+export const WITNESS_TYPES: WitnessType[] = ['incendie', 'violence', 'chute', 'vol', 'autre']
+export const MAX_NOTE = 200
+
+/** Date du jour sur l'appareil, au format des champs « date » (AAAA-MM-JJ). */
+export function today(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+}
+
+/** AAAA-MM-JJ affiché JJ/MM/AAAA. */
+export const formatDay = (day: string): string => day.split('-').reverse().join('/')
 
 /** Message d'erreur, ou null si la vidéo est acceptable. La durée peut être inconnue (certains WebM) : on ne bloque pas. */
 export function checkVideo(file: { type: string; size: number }, seconds: number | null): string | null {

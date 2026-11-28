@@ -17,11 +17,13 @@ OTHER = "autre-appareil-0123456789"
 class FakePush:
     def __init__(self, admins=("a1",), gone=(), fails=False):
         self.admins, self.gone, self.fails, self.sent = set(admins), list(gone), fails, []
+        self.bodies = []
 
     def is_admin(self, uid):
         return uid in self.admins
 
-    def send(self, tokens, title):
+    def send(self, tokens, title, body):
+        self.bodies.append(body)
         if self.fails:
             raise RuntimeError("FCM indisponible")
         self.sent.append((sorted(tokens), title))
@@ -103,3 +105,27 @@ def test_a_former_admin_gets_nothing_and_dead_tokens_are_removed():
     Notifier(devices, push).notify_admins("Nouvel SOS")
     assert push.sent == [([TOKEN], "Nouvel SOS")]
     assert devices.all() == [("ancien-admin", OTHER)]
+
+
+DEFERRED = {"declaredType": "vol", "position": {"lat": 6.5, "lng": 3.3}, "trainingConsent": True,
+            "timing": "differe", "incidentDate": "2026-11-12", "note": "Scooter pris devant le magasin de M. X"}
+
+
+def test_deferred_report_has_no_position_and_notifies_with_date_and_nature():
+    push = FakePush()
+    client, devices, repo = make(push)
+    devices.add("a1", TOKEN)
+    assert client.post("/reports", json=DEFERRED, headers=bearer("tok-user")).status_code == 201
+    alert = next(iter(repo.alerts.values()))
+    assert alert["position"] is None and alert["deferred"] is True and alert["incidentDate"] == "2026-11-12"
+    assert alert["type"] == "vol" and "12/11/2026" in alert["description"] and alert["note"].startswith("Scooter")
+    assert push.sent == [([TOKEN], "Témoignage après coup : Vol")]
+    assert "12/11/2026" in push.bodies[0] and "M. X" not in push.bodies[0]  # la précision libre ne sort pas
+
+
+@pytest.mark.parametrize("change", [{"incidentDate": None}, {"incidentDate": "2099-01-01"}, {"incidentDate": "1990-01-01"},
+                                    {"incidentDate": "hier"}, {"timing": "direct"}, {"note": "x" * 201}])
+def test_bad_deferred_report_is_rejected(change):
+    client, _, repo = make(FakePush())
+    assert client.post("/reports", json={**DEFERRED, **change}, headers=bearer("tok-user")).status_code == 422
+    assert repo.alerts == {}

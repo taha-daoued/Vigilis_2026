@@ -2,7 +2,7 @@
 
 export type IncidentType = 'violence' | 'chute' | 'sos' | 'vol' | 'incendie' | 'autre'
 /** Nature qu'un témoin peut déclarer. */
-export type WitnessType = 'incendie' | 'violence' | 'chute' | 'autre'
+export type WitnessType = 'incendie' | 'violence' | 'chute' | 'vol' | 'autre'
 export type Verdict = 'confirme' | 'corrige' | 'fausse_alerte'
 export type IncidentStatus = 'nouveau' | 'en_cours' | 'cloture'
 export type Resolution = 'confirme' | 'fausse_alerte'
@@ -63,6 +63,10 @@ export interface Incident {
   trail?: TrailPoint[]
   /** Signalement témoin : nature déclarée, accord d'entraînement, vidéo et décision de l'administrateur. */
   declaredType?: WitnessType
+  /** Témoignage après coup (non urgent) : date déclarée de l'incident (AAAA-MM-JJ) et précision facultative. */
+  deferred?: boolean
+  incidentDate?: string
+  note?: string
   trainingConsent?: boolean
   hasVideo?: boolean
   videoExpiresAt?: string

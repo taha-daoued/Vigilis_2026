@@ -62,24 +62,38 @@ def create_report(
     recent = [a for a in repo.list_alerts(user.uid) if a.get("source") == "temoin" and a["receivedAt"] >= now - timedelta(hours=1)]
     if len(recent) >= MAX_PER_HOUR:
         raise HTTPException(429, f"Limite de {MAX_PER_HOUR} signalements par heure atteinte. En cas de danger, utilisez le SOS.")
+    deferred = body.timing == "differe"
+    label = TYPE_LABEL[body.declared_type]
+    day = body.incident_date.strftime("%d/%m/%Y") if deferred else None
+    # Après coup, la position actuelle du témoin n'est pas celle de l'incident : refusée ici, quoi qu'envoie le client.
+    position = None if deferred or body.position is None else body.position.model_dump()
     alert = {
         "type": body.declared_type,
         "status": "nouveau",
         "createdAt": now,
         "receivedAt": now,
-        "position": body.position.model_dump() if body.position else None,
+        "position": position,
         "source": "temoin",
         "userId": user.uid,
         "imageUrl": f"svg:{body.declared_type}:0",
-        "description": f"Signalement témoin : {TYPE_LABEL[body.declared_type]} (déclaré, non vérifié).",
+        "description": (f"Témoignage après coup : {label}, incident daté du {day} (déclaré, non vérifié). Non urgent."
+                        if deferred else f"Signalement témoin : {label} (déclaré, non vérifié)."),
         "windowsConfirmed": 0,
         "declaredType": body.declared_type,
         "trainingConsent": body.training_consent,
         "hasVideo": False,
     }
+    if deferred:
+        alert["deferred"] = True
+        alert["incidentDate"] = body.incident_date.isoformat()
+    if body.note and body.note.strip():
+        alert["note"] = body.note.strip()
     report_id = repo.create_alert(alert, entry("signalement", "Signalement témoin reçu", user.uid, now))
     hub.notify()
-    announce("Nouveau signalement témoin")
+    if deferred:  # le message cite la nature et la date, jamais la précision libre ni une position
+        announce(f"Témoignage après coup : {label}", f"Incident daté du {day}. Non urgent, sans position.")
+    else:
+        announce("Nouveau signalement témoin")
     return JSONResponse({"id": report_id}, status_code=status.HTTP_201_CREATED)
 
 

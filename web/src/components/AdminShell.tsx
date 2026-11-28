@@ -64,9 +64,9 @@ export function AdminShell() {
   useEffect(() => {
     startDataSync()
     return onIncidentArrival((inc) => {
-      push(`Nouvel incident : ${TYPE_LABEL[inc.type]}`, inc.description)
+      push(`${inc.deferred ? 'Témoignage après coup' : 'Nouvel incident'} : ${TYPE_LABEL[inc.type]}`, inc.description)
       // Son réservé aux SOS et à la violence, et seulement si l'utilisateur l'a activé.
-      if (soundRef.current && (inc.type === 'sos' || inc.type === 'violence' || inc.source === 'temoin')) beep()
+      if (soundRef.current && !inc.deferred && (inc.type === 'sos' || inc.type === 'violence' || inc.source === 'temoin')) beep()
     })
   }, [push])
 

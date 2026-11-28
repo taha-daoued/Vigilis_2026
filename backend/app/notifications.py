@@ -70,7 +70,7 @@ class FirestoreDevices:
 
 class Push(Protocol):
     def is_admin(self, uid: str) -> bool: ...
-    def send(self, tokens: list[str], title: str) -> list[str]: ...
+    def send(self, tokens: list[str], title: str, body: str) -> list[str]: ...
 
 
 class FcmPush:
@@ -88,13 +88,13 @@ class FcmPush:
         user = auth.get_user(uid, app=self._app())
         return not user.disabled and (user.custom_claims or {}).get("role") == "admin"
 
-    def send(self, tokens, title):
+    def send(self, tokens, title, body):
         """Envoie le message et renvoie les jetons qui n'existent plus (à supprimer)."""
         from firebase_admin import messaging
 
         message = messaging.MulticastMessage(
             tokens=tokens,
-            data={"title": title, "body": BODY, "url": "/admin"},
+            data={"title": title, "body": body, "url": "/admin"},
             webpush=messaging.WebpushConfig(headers={"Urgency": "high", "TTL": "600"}),
         )
         result = messaging.send_each_for_multicast(message, app=self._app())
@@ -108,7 +108,7 @@ class Notifier:
         self.devices = devices
         self.push = push
 
-    def notify_admins(self, title: str) -> None:
+    def notify_admins(self, title: str, body: str = BODY) -> None:
         try:
             owners: dict[str, list[str]] = {}  # jeton -> comptes qui l'ont enregistré
             admins: dict[str, bool] = {}
@@ -119,20 +119,20 @@ class Notifier:
                     owners.setdefault(token, []).append(uid)
             if not owners:
                 return
-            for token in self.push.send(list(owners)[:500], title):
+            for token in self.push.send(list(owners)[:500], title, body):
                 for uid in owners[token]:
                     self.devices.remove(uid, token)
         except Exception as error:  # noqa: BLE001 : la notification ne doit jamais faire échouer autre chose
             logger.warning("notification impossible (%s)", type(error).__name__)
 
 
-def get_announcer(request: Request, background: BackgroundTasks) -> Callable[[str], None]:
+def get_announcer(request: Request, background: BackgroundTasks) -> Callable[..., None]:
     """Fonction « prévenir les administrateurs », exécutée après la réponse. Sans effet dans les tests (notifier absent)."""
     notifier: Notifier | None = request.app.state.notifier
 
-    def announce(title: str) -> None:
+    def announce(title: str, body: str = BODY) -> None:
         if notifier:
-            background.add_task(notifier.notify_admins, title)
+            background.add_task(notifier.notify_admins, title, body)
 
     return announce
 

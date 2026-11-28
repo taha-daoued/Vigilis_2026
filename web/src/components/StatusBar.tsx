@@ -21,7 +21,7 @@ export const StatusBar = memo(function StatusBar({ incidents, cameras, health }:
   const mean = meanTakeSeconds(incidents)
   return (
     <section aria-label="État du système" className="flex flex-wrap items-stretch gap-2 border-b border-line bg-surface-2/30 px-3 py-2">
-      <Stat label="À prendre en charge" value={incidents.filter((i) => i.status === 'nouveau').length} />
+      <Stat label="À prendre en charge" value={incidents.filter((i) => i.status === 'nouveau' && !i.deferred).length} />
       <Stat label="En cours" value={incidents.filter((i) => i.status === 'en_cours').length} />
       <Stat label="Délai moyen de prise en charge" value={mean === null ? '—' : formatDuration(mean)} />
       <Stat label="Caméras en ligne" value={`${cameras.filter((c) => c.online).length}/${cameras.length}`} />

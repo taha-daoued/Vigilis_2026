@@ -9,6 +9,7 @@ import { nearbyIncidents } from '../lib/proximity'
 import { useLogs } from '../lib/useLogs'
 import { useNow } from '../lib/useNow'
 import { movement, SITUATION_LABEL, STALE_AFTER_MS } from '../lib/tracking'
+import { formatDay } from '../lib/report'
 import { useSession } from '../stores/session'
 import { ExperimentalBadge, ResolutionBadge, SimulatedBadge, StatusBadge, TypeBadge } from './badges'
 import { IncidentThumb } from './IncidentThumb'
@@ -95,13 +96,19 @@ export function IncidentDetail({ incident: i, incidents, cameras, onClose, onOpe
           <TypeBadge type={i.type} /> {i.experimental && <ExperimentalBadge />}
         </h2>
         <p className="mb-3">{i.description}</p>
+        {i.deferred && (
+          <p role="note" className="mb-3 rounded-lg border border-warn/60 p-3 text-sm">
+            <strong>Témoignage après coup, non urgent.</strong> Date de l'incident déclarée par le témoin : {i.incidentDate ? formatDay(i.incidentDate) : 'inconnue'} (non vérifiée).
+          </p>
+        )}
+        {i.note && <p className="mb-3 text-sm"><span className="font-semibold">Précision du témoin : </span>{i.note}</p>}
         {i.type === 'sos' && <LiveSos incident={i} />}
         {i.source === 'temoin' && <WitnessReport key={i.id} incident={i} admin={user} />}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-3">
             {i.source !== 'temoin' && <><IncidentThumb url={i.imageUrl} skeleton /><ScoreBars incident={i} /></>}
             {i.position ? <MiniMap position={i.position} trail={i.trail} type={i.type} label={`Position de l'incident : ${formatPosition(i.position)}`} /> : (
-              <p className="rounded-lg border border-line p-3 text-sm">Position non transmise : partage GPS désactivé ou position indisponible.</p>
+              <p className="rounded-lg border border-line p-3 text-sm">{i.deferred ? "Position non jointe : celle d'un témoignage après coup ne serait pas celle de l'incident." : 'Position non transmise : partage GPS désactivé ou position indisponible.'}</p>
             )}
           </div>
           <div className="space-y-4">

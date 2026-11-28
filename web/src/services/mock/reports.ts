@@ -1,6 +1,6 @@
 // Signalement témoin en mode démo : mêmes règles que le backend, tout reste dans le navigateur.
 import { TYPE_LABEL } from '../../lib/format'
-import { MAX_PER_HOUR, RETENTION_MS } from '../../lib/report'
+import { formatDay, MAX_PER_HOUR, RETENTION_MS } from '../../lib/report'
 import type { ReportsApi } from '../api'
 import type { AlertKind, AlertLog, Incident } from '../types'
 import { db } from './db'
@@ -17,10 +17,16 @@ export const mockReports: ReportsApi = {
     const recent = db.get().incidents.filter((i) => i.source === 'temoin' && i.userId === user.id && Date.parse(i.receivedAt) >= hourAgo)
     if (recent.length >= MAX_PER_HOUR) throw new Error(`Limite de ${MAX_PER_HOUR} signalements par heure atteinte. En cas de danger, utilisez le SOS.`)
     const now = new Date().toISOString()
+    const deferred = input.timing === 'differe'
+    if (deferred && !input.incidentDate) throw new Error("Date de l'incident obligatoire pour un témoignage après coup.")
+    const note = input.note?.trim()
     const inc: Incident = {
-      id: uid('inc'), type: input.declaredType, status: 'nouveau', createdAt: now, receivedAt: now, position: input.position,
+      id: uid('inc'), type: input.declaredType, status: 'nouveau', createdAt: now, receivedAt: now, position: deferred ? null : input.position,
+      ...(deferred ? { deferred: true, incidentDate: input.incidentDate } : {}), ...(note ? { note } : {}),
       source: 'temoin', userId: user.id, imageUrl: `svg:${input.declaredType}:0`,
-      description: `Signalement témoin : ${TYPE_LABEL[input.declaredType]} (déclaré, non vérifié).`,
+      description: deferred
+        ? `Témoignage après coup : ${TYPE_LABEL[input.declaredType]}, incident daté du ${formatDay(input.incidentDate!)} (déclaré, non vérifié). Non urgent.`
+        : `Signalement témoin : ${TYPE_LABEL[input.declaredType]} (déclaré, non vérifié).`,
       windowsConfirmed: 0, declaredType: input.declaredType, trainingConsent: input.trainingConsent, hasVideo: false,
     }
     db.update((d) => {

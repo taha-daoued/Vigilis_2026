@@ -90,7 +90,8 @@ npm run test:rules     # démarre l'émulateur Firestore, lance 14 tests, l'arr�
 
 
 ## Champs d'un signalement témoin (27/11/2026)
-- `alerts.source` vaut `temoin` ; `alerts.type` peut valoir `autre`.
+- `alerts.source` vaut `temoin` ; `alerts.type` peut valoir `autre` ou `vol` (déclaré par le témoin).
+- Témoignage après coup (`timing: "differe"` dans le corps) : `deferred: true`, `incidentDate` (AAAA-MM-JJ, obligatoire, non vérifiée), position toujours nulle, non urgent. `note` (facultative, 200 caractères) : précision lue par l'admin, jamais dans la notification.
 - `declaredType`, `trainingConsent`, `hasVideo`, `videoMime`, `videoSize`, `videoExpiresAt`, `lastViewedAt`.
 - Décision de l'admin : `verdict` (`confirme`, `corrige`, `fausse_alerte`), `reviewedBy`, `reviewedAt`.
 - `alert_logs.kind` : `signalement`, `video_consultee`, `verification`, `consentement`. La vidéo elle-même n'est pas dans Firestore.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 28/11/2026 : témoignage après coup (non urgent)
+- « Filmer maintenant » reste une alerte ; « Choisir une vidéo » devient un témoignage après coup : date de l'incident demandée, position actuelle refusée par le serveur, hors de la file des urgences, sans son ni délai d'attente.
+- Notification aux admins avec la nature et la date déclarée ; la précision libre n'y figure pas.
+- Type « Vol » ajouté au signalement témoin (déclaration seulement, aucune détection de vol).
+- Limite : le bouton utilisé et la date sont des déclarations, rien ne prouve quand la vidéo a été filmée.
+- Tests : backend et interface réussis ; parcours vérifié en démo à 375 × 812. **Non testé** : notification datée réelle et parcours sur iPhone.
+
+## 28/11/2026 : aide au signalement vidéo
+- Deux boutons « Filmer maintenant » et « Choisir une vidéo » ; quand la vidéo est trop longue ou trop lourde, explication pour la raccourcir sur le téléphone. Limites inchangées (15 s, 30 Mo).
+- Vu en émulation 375 × 812. **Non testé** : le choix et le raccourcissement sur un vrai iPhone.
+
 ## 28/11/2026 : état réel du service IA
 - Mode connecté : « Actif » si le service IA a contacté le serveur depuis moins de 2 minutes (champ « ai » de /health), au lieu de « Inactif » en permanence ; badges « Simulé » retirés du tableau de bord et de la page Santé hors démo.
 - Limite : seul le contact du service est vérifié, pas la qualité des détections.

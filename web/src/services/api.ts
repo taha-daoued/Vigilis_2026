@@ -55,6 +55,9 @@ export interface SosApi {
 
 export interface NewReport {
   declaredType: WitnessType
+  timing?: 'direct' | 'differe'
+  incidentDate?: string
+  note?: string
   position: LatLng | null
   trainingConsent: boolean
 }

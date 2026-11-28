@@ -29,7 +29,7 @@ export function countByCamera(incidents: Incident[]): Map<string, number> {
 
 /** Délai moyen entre réception et prise en charge, en secondes (null si aucune donnée). */
 export function meanTakeSeconds(incidents: Incident[]): number | null {
-  const delays = incidents.filter((i) => i.takenAt).map((i) => (+new Date(i.takenAt!) - +new Date(i.receivedAt)) / 1000)
+  const delays = incidents.filter((i) => i.takenAt && !i.deferred).map((i) => (+new Date(i.takenAt!) - +new Date(i.receivedAt)) / 1000)
   return delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : null
 }
 

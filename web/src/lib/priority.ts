@@ -11,7 +11,8 @@ const STATUS_RANK = { nouveau: 0, en_cours: 1, cloture: 2 } as const
  * dans chaque groupe : SOS, puis signalements de témoins à vérifier, puis score décroissant, puis le plus ancien (il attend depuis plus longtemps).
  */
 export function comparePriority(a: Incident, b: Incident): number {
-  if (STATUS_RANK[a.status] !== STATUS_RANK[b.status]) return STATUS_RANK[a.status] - STATUS_RANK[b.status]
+  const rank = (i: Incident) => (i.deferred && i.status !== 'cloture' ? 1.5 : STATUS_RANK[i.status]) // après coup : non urgent
+  if (rank(a) !== rank(b)) return rank(a) - rank(b)
   if ((a.type === 'sos') !== (b.type === 'sos')) return a.type === 'sos' ? -1 : 1
   const wa = a.source === 'temoin' && !a.verdict
   const wb = b.source === 'temoin' && !b.verdict

@@ -59,7 +59,7 @@ def test_report_appears_before_the_video_arrives(ctx):
 
 def test_client_cannot_force_fields(ctx):
     client, _, _ = ctx
-    for extra in ({"userId": "x"}, {"status": "cloture"}, {"declaredType": "sos"}, {"declaredType": "vol"}):
+    for extra in ({"userId": "x"}, {"status": "cloture"}, {"declaredType": "sos"}, {"declaredType": "enlevement"}, {"deferred": True}):
         assert create(client, **extra).status_code == 422
     assert client.post("/reports", json=BODY).status_code == 401
 

@@ -1,8 +1,8 @@
 """Modèles des requêtes. Le client ne peut envoyer QUE ce qui est listé : le reste est refusé."""
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 class LatLng(BaseModel):
@@ -65,7 +65,7 @@ class PositionUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     position: LatLng
 
-WitnessType = Literal["incendie", "violence", "chute", "autre"]
+WitnessType = Literal["incendie", "violence", "chute", "vol", "autre"]
 
 
 class ReportRequest(BaseModel):
@@ -74,6 +74,23 @@ class ReportRequest(BaseModel):
     declared_type: WitnessType = Field(alias="declaredType")
     position: LatLng | None = None
     training_consent: bool = Field(default=False, alias="trainingConsent")  # jamais accordé par défaut
+    # « direct » : filmé à l'instant, c'est une alerte. « differe » : témoignage après coup, non urgent.
+    timing: Literal["direct", "differe"] = "direct"
+    incident_date: date | None = Field(default=None, alias="incidentDate")  # déclarée par le témoin
+    note: str | None = Field(default=None, max_length=200)  # raison ou précisions, lue par l'administrateur seulement
+
+    @model_validator(mode="after")
+    def check_date(self):
+        if self.timing == "direct":
+            if self.incident_date is not None:
+                raise ValueError("pas de date pour un signalement en direct")
+        elif self.incident_date is None:
+            raise ValueError("date de l'incident obligatoire pour un témoignage après coup")
+        else:  # un jour de marge : le témoin peut être en avance sur l'heure UTC
+            latest = datetime.now(timezone.utc).date() + timedelta(days=1)
+            if not date(2000, 1, 1) <= self.incident_date <= latest:
+                raise ValueError("date de l'incident impossible")
+        return self
 
 
 class ReportReview(BaseModel):
