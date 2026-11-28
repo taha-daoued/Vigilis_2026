@@ -1,28 +1,31 @@
 // Détail d'incident enrichi : image + squelette, score + fenêtres, mini-carte, incidents proches, historique.
 import { useEffect, useMemo, useRef } from 'react'
 import { incidentsApi } from '../services'
-import type { AlertLog, Camera, Incident } from '../services'
+import type { Camera, Incident } from '../services'
 import { REQUIRED_WINDOWS, THRESHOLDS } from '../lib/decision'
 import { formatPosition } from '../lib/geo'
 import { clockTime, dateTime, formatDuration, hourMinute, TYPE_LABEL } from '../lib/format'
 import { nearbyIncidents } from '../lib/proximity'
+import { useLogs } from '../lib/useLogs'
+import { useNow } from '../lib/useNow'
+import { movement, SITUATION_LABEL, STALE_AFTER_MS } from '../lib/tracking'
 import { useSession } from '../stores/session'
 import { ExperimentalBadge, ResolutionBadge, SimulatedBadge, StatusBadge, TypeBadge } from './badges'
 import { IncidentThumb } from './IncidentThumb'
+import { WitnessReport } from './WitnessReport'
 import { MiniMap } from './MiniMap'
 
 interface Props {
   incident: Incident
   incidents: Incident[]
   cameras: Camera[]
-  logs: AlertLog[]
   onClose: () => void
   onOpen: (id: string) => void
   onRequestClose: (incident: Incident) => void
 }
 
 function ScoreBars({ incident: i }: { incident: Incident }) {
-  if (i.type === 'sos' || i.score === undefined) {
+  if (i.type === 'sos' || i.type === 'autre' || i.score === undefined) {
     return <p className="rounded-lg border border-line p-3 text-sm">Pas d'analyse IA : le SOS part directement de l'application, sans score ni fenêtres.</p>
   }
   const threshold = THRESHOLDS[i.type]
@@ -49,11 +52,33 @@ function ScoreBars({ incident: i }: { incident: Incident }) {
   )
 }
 
-export function IncidentDetail({ incident: i, incidents, cameras, logs, onClose, onOpen, onRequestClose }: Props) {
+/** SOS : situation déclarée, fraîcheur de la position et indice de mouvement. */
+function LiveSos({ incident: i }: { incident: Incident }) {
+  const now = useNow()
+  const open = i.status !== 'cloture'
+  const age = i.positionAt ? Math.max(0, now - Date.parse(i.positionAt)) : null
+  const move = movement(i.trail)
+  return (
+    <div className="mb-3 space-y-1 rounded-lg border border-danger/50 p-3 text-sm">
+      <p><span className="text-muted">Situation déclarée : </span><strong>{i.situation ? SITUATION_LABEL[i.situation] : 'non précisée'}</strong></p>
+      {age === null ? <p className="text-muted">Pas de suivi en direct reçu : la position affichée est celle de l'envoi.</p>
+        : !open ? <p className="text-muted">Suivi terminé. Dernière position reçue à {clockTime(i.positionAt!)}.</p>
+          : age > STALE_AFTER_MS ? <p className="font-bold text-warn"><span aria-hidden="true">⚠ </span>Plus de signal : dernière position il y a {formatDuration(age / 1000)}.</p>
+            : <p className="font-bold text-ok"><span aria-hidden="true">● </span>Position en direct, reçue il y a {Math.round(age / 1000)} s.</p>}
+      {age !== null && move !== 'inconnu' && <p>{move === 'mouvement' ? '➜ En mouvement' : '■ Position fixe'} <span className="text-xs text-muted">(indice sur la dernière minute, à confirmer)</span></p>}
+    </div>
+  )
+}
+
+export function IncidentDetail({ incident: i, incidents, cameras, onClose, onOpen, onRequestClose }: Props) {
   const user = useSession((s) => s.user)!
   const heading = useRef<HTMLHeadingElement>(null)
   const camera = cameras.find((c) => c.id === i.cameraId)
-  const history = logs.filter((l) => l.incidentId === i.id).sort((a, b) => +new Date(a.at) - +new Date(b.at))
+  // Historique de CET incident seulement : les 50 dernières actions, affichées de la plus ancienne à la plus récente.
+  const { data: audit } = useLogs({ incidentId: i.id, page: 1, pageSize: 50 })
+  const own = audit?.items.filter((l) => l.incidentId === i.id) ?? []
+  const history = [...own].reverse()
+  const hidden = own.length ? audit!.total - own.length : 0
   const near = useMemo(() => nearbyIncidents(i, incidents).slice(0, 6), [i, incidents])
 
   // Accessibilité : le focus passe au titre à l'ouverture, Échap referme.
@@ -70,18 +95,19 @@ export function IncidentDetail({ incident: i, incidents, cameras, logs, onClose,
           <TypeBadge type={i.type} /> {i.experimental && <ExperimentalBadge />}
         </h2>
         <p className="mb-3">{i.description}</p>
+        {i.type === 'sos' && <LiveSos incident={i} />}
+        {i.source === 'temoin' && <WitnessReport key={i.id} incident={i} admin={user} />}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-3">
-            <IncidentThumb url={i.imageUrl} skeleton />
-            <ScoreBars incident={i} />
-            {i.position ? <MiniMap position={i.position} type={i.type} label={`Position de l'incident : ${formatPosition(i.position)}`} /> : (
-              <p className="rounded-lg border border-line p-3 text-sm">Position non transmise : l'utilisateur a désactivé le partage GPS.</p>
+            {i.source !== 'temoin' && <><IncidentThumb url={i.imageUrl} skeleton /><ScoreBars incident={i} /></>}
+            {i.position ? <MiniMap position={i.position} trail={i.trail} type={i.type} label={`Position de l'incident : ${formatPosition(i.position)}`} /> : (
+              <p className="rounded-lg border border-line p-3 text-sm">Position non transmise : partage GPS désactivé ou position indisponible.</p>
             )}
           </div>
           <div className="space-y-4">
             <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
               <dt className="text-muted">Source</dt>
-              <dd>{i.source === 'camera' ? `Caméra${camera ? ` : ${camera.name}` : ''}` : 'Application utilisateur'}</dd>
+              <dd>{i.source === 'camera' ? `Caméra${camera ? ` : ${camera.name}` : ''}` : i.source === 'temoin' ? 'Témoin (position du témoin)' : 'Application utilisateur'}</dd>
               <dt className="text-muted">Position</dt>
               <dd className="font-mono text-xs">{i.position ? formatPosition(i.position) : '—'}</dd>
               <dt className="text-muted">Détecté</dt>
@@ -113,6 +139,8 @@ export function IncidentDetail({ incident: i, incidents, cameras, logs, onClose,
 
             <section aria-labelledby="hist">
               <h3 id="hist" className="mb-1 text-sm font-bold">Historique des actions</h3>
+              {hidden > 0 && <p className="mb-1 text-xs text-muted">{hidden} actions plus anciennes : voir le journal d'activité.</p>}
+              {!audit && <p className="text-sm text-muted">Chargement…</p>}
               <ol className="space-y-1 text-sm">
                 {history.map((l) => (
                   <li key={l.id} className="flex gap-2"><span className="font-mono text-xs text-muted">{clockTime(l.at)}</span><span>{l.action} <span className="text-muted">— {l.actor}</span></span></li>

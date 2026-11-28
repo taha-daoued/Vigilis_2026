@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class LatLng(BaseModel):
@@ -38,3 +38,68 @@ class DetectionRequest(BaseModel):
     # regroupe en un seul incident (score maximal, durée et nombre de détections mis à jour) au lieu d'en créer un par minute.
     event_id: str | None = Field(default=None, alias="eventId", pattern=r"^[A-Za-z0-9_-]{8,64}$")
     duration_s: float | None = Field(default=None, alias="durationS", ge=0, le=86400, allow_inf_nan=False)  # durée de l'événement jusqu'ici
+
+
+class LogQuery(BaseModel):
+    """Page demandée du journal. Envoyée dans le corps (POST) : l'acteur (un e-mail) et la recherche n'apparaissent pas dans les logs d'accès."""
+    model_config = ConfigDict(extra="forbid")
+    page: int = Field(default=1, ge=1, le=10000)
+    page_size: int = Field(default=25, alias="pageSize", ge=1, le=100)
+    order: Literal["desc", "asc"] = "desc"
+    actor: str | None = Field(default=None, max_length=254)
+    kind: str | None = Field(default=None, max_length=40)
+    incident_type: Literal["violence", "chute", "sos", "vol", "incendie", "autre"] | None = Field(default=None, alias="incidentType")
+    incident_id: str | None = Field(default=None, alias="incidentId", max_length=128)
+    since: AwareDatetime | None = None
+    until: AwareDatetime | None = None
+    q: str | None = Field(default=None, max_length=80)
+
+
+class SituationUpdate(BaseModel):
+    """Ce que l'utilisateur précise après son SOS (facultatif)."""
+    model_config = ConfigDict(extra="forbid")
+    situation: Literal["braquage", "enlevement", "suivi"]
+
+
+class PositionUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    position: LatLng
+
+WitnessType = Literal["incendie", "violence", "chute", "autre"]
+
+
+class ReportRequest(BaseModel):
+    """Signalement par un témoin : la nature qu'il déclare, sa position (facultative) et son accord d'entraînement."""
+    model_config = ConfigDict(extra="forbid")
+    declared_type: WitnessType = Field(alias="declaredType")
+    position: LatLng | None = None
+    training_consent: bool = Field(default=False, alias="trainingConsent")  # jamais accordé par défaut
+
+
+class ReportReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    verdict: Literal["confirme", "corrige", "fausse_alerte"]
+    type: WitnessType | None = None
+
+
+class ConsentWithdrawal(BaseModel):
+    """On ne peut que retirer son accord, jamais l'ajouter après coup depuis cette route."""
+    model_config = ConfigDict(extra="forbid")
+    training_consent: Literal[False] = Field(alias="trainingConsent")
+
+
+class AnalysisItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["incendie", "violence", "chute"]
+    level: Literal["detecte", "indice", "rien", "indisponible"]
+    score: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
+    detail: str = Field(max_length=200)
+
+
+class AnalysisResult(BaseModel):
+    """Avis du service IA sur la vidéo d'un témoin : jamais une décision."""
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["terminee", "echec"]
+    results: list[AnalysisItem] = Field(default_factory=list, max_length=3)
+    video_s: float | None = Field(default=None, alias="videoS", ge=0, le=600, allow_inf_nan=False)
+    took_s: float | None = Field(default=None, alias="tookS", ge=0, le=3600, allow_inf_nan=False)

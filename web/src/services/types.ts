@@ -1,6 +1,9 @@
 // Types partagés. Alignés sur le futur backend FastAPI (V2) : ne pas les changer sans mettre à jour le contrat.
 
-export type IncidentType = 'violence' | 'chute' | 'sos' | 'vol' | 'incendie'
+export type IncidentType = 'violence' | 'chute' | 'sos' | 'vol' | 'incendie' | 'autre'
+/** Nature qu'un témoin peut déclarer. */
+export type WitnessType = 'incendie' | 'violence' | 'chute' | 'autre'
+export type Verdict = 'confirme' | 'corrige' | 'fausse_alerte'
 export type IncidentStatus = 'nouveau' | 'en_cours' | 'cloture'
 export type Resolution = 'confirme' | 'fausse_alerte'
 export type Role = 'user' | 'admin'
@@ -8,6 +11,23 @@ export type Role = 'user' | 'admin'
 export interface LatLng {
   lat: number
   lng: number
+}
+
+export type SosSituation = 'braquage' | 'enlevement' | 'suivi'
+
+export interface TrailPoint extends LatLng {
+  at: string
+}
+
+export type AiLevel = 'detecte' | 'indice' | 'rien' | 'indisponible'
+
+/** Avis du service IA sur la vidéo d'un témoin : une aide, jamais une décision. */
+export interface AiAnalysis {
+  status: 'terminee' | 'echec'
+  results: { kind: 'incendie' | 'violence' | 'chute'; level: AiLevel; score?: number | null; detail: string }[]
+  videoS?: number | null
+  tookS?: number | null
+  at: string
 }
 
 export interface Incident {
@@ -27,7 +47,7 @@ export interface Incident {
   resolution?: Resolution
   /** Null si l'utilisateur a révoqué son GPS : le SOS part « sans position ». */
   position: LatLng | null
-  source: 'camera' | 'app'
+  source: 'camera' | 'app' | 'temoin'
   cameraId?: string
   userId?: string
   /** Référence d'une vignette SVG générée (ex. "svg:violence:2"). Aucune vraie image en V1. */
@@ -36,6 +56,19 @@ export interface Incident {
   /** Nombre de fenêtres consécutives au-dessus du seuil au moment de l'alerte. */
   windowsConfirmed: number
   assignedTo?: string
+  /** SOS : situation précisée par l'utilisateur après l'envoi. */
+  situation?: SosSituation
+  /** SOS suivi en direct : heure de la dernière position et trace récente. */
+  positionAt?: string
+  trail?: TrailPoint[]
+  /** Signalement témoin : nature déclarée, accord d'entraînement, vidéo et décision de l'administrateur. */
+  declaredType?: WitnessType
+  trainingConsent?: boolean
+  hasVideo?: boolean
+  videoExpiresAt?: string
+  verdict?: Verdict
+  analysis?: AiAnalysis
+  reviewedAt?: string
   /** Vrai pour la détection de vol (module expérimental). */
   experimental?: boolean
 }
@@ -50,6 +83,12 @@ export type AlertKind =
   | 'panne_camera'
   | 'retablissement'
   | 'reinitialisation'
+  | 'situation'
+  | 'signalement'
+  | 'video_consultee'
+  | 'verification'
+  | 'consentement'
+  | 'analyse_ia'
 
 export interface AlertLog {
   id: string
@@ -59,6 +98,31 @@ export interface AlertLog {
   action: string
   actor: string
   at: string // ISO 8601
+}
+
+export interface LogQuery {
+  page: number
+  pageSize: number
+  order?: 'desc' | 'asc'
+  actor?: string
+  kind?: AlertKind
+  incidentType?: IncidentType
+  incidentId?: string
+  since?: string
+  until?: string
+  q?: string
+}
+
+export type LogRow = AlertLog & { incidentType?: IncidentType | null }
+
+/** Une page du journal : jamais la liste entière. */
+export interface LogPage {
+  items: LogRow[]
+  total: number
+  page: number
+  pageSize: number
+  /** Tous les acteurs consultables, pour le filtre. */
+  actors: string[]
 }
 
 export interface Camera {

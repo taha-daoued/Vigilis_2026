@@ -1,7 +1,7 @@
 // Carte Leaflet + OpenStreetMap. Hors ligne : les tuiles manquent, le fond de repli (grille) reste lisible.
 import L from 'leaflet'
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { DEMO_CENTER } from '../lib/geo'
 import { TYPE_LABEL } from '../lib/format'
 import { cameraIcon, markerIcon } from './mapIcons'
@@ -60,6 +60,10 @@ export function LiveMap({ incidents, cameras, focusId, freshIds, onSelect }: Pro
       <FlyTo incident={focused} />
       {cameras.map((c) => (
         <Marker key={c.id} position={[c.position.lat, c.position.lng]} icon={cameraIcon(c)} title={`Caméra : ${c.name} (${c.online ? 'en ligne' : 'hors ligne'})`} alt={`Caméra ${c.name}`} />
+      ))}
+      {/* trace des SOS suivis en direct */}
+      {placed.filter((i) => i.trail && i.status !== 'cloture').map((i) => (
+        <Polyline key={`tr-${i.id}`} positions={i.trail!.map((p): [number, number] => [p.lat, p.lng])} pathOptions={{ color: '#dc2626', weight: 4, dashArray: '6 6' }} interactive={false} />
       ))}
       {clusters.map((c, idx) => (
         <Marker

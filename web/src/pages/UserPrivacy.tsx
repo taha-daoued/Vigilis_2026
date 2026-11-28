@@ -22,7 +22,8 @@ export function UserPrivacy() {
       <div className="card space-y-2 p-5">
         <h2 className="font-bold">Ce qui est partagé, et avec qui</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li><strong>Position GPS</strong> : envoyée uniquement quand vous déclenchez un SOS, visible par l'équipe de supervision (administrateurs).</li>
+          <li><strong>Vidéos de signalement</strong> : visibles par les administrateurs seulement, chaque consultation est journalisée ; supprimées après 7 jours sans votre accord d'entraînement (retirable dans « Alertes »).</li>
+          <li><strong>Position GPS</strong> : envoyée uniquement pendant un SOS (à l'envoi, puis en direct tant que l'alerte est ouverte, 2 h au plus), visible par l'équipe de supervision (administrateurs).</li>
           <li><strong>Aucune image ni vidéo</strong> n'est collectée depuis votre téléphone.</li>
           <li><strong>Caméras sur la carte</strong> : noms et emplacements seulement, si vous activez l'option.</li>
         </ul>

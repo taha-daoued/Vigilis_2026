@@ -131,10 +131,11 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .select:focus { outline: none; border-color: var(--color-brand-500); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-500) 22%, transparent); }
 .row-item { position: relative; transition: background-color .15s; }
 .row-item::before { content: ''; position: absolute; left: 0; top: .5rem; bottom: .5rem; width: 3px; border-radius: 0 3px 3px 0; background: transparent; transition: background-color .15s; }
+.row-item[data-fresh='true'] { background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }
 .row-item[data-selected='true'] { background: color-mix(in srgb, var(--color-brand-500) 10%, var(--surface)); }
 .row-item[data-selected='true']::before { background: var(--color-brand-500); }
 .row-item[data-status='nouveau']::before { background: var(--danger); }
-.btn-sm { min-height: 36px; padding: .3rem .75rem; font-size: .8rem; border-radius: .6rem; }
+.btn-sm { min-height: 34px; padding: .3rem .75rem; font-size: .8rem; border-radius: .6rem; }
 .stat-card { position: relative; overflow: hidden; }
 .stat-card::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--color-brand-500), #7c3aed); opacity: .8; }
 

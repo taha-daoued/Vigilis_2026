@@ -64,7 +64,7 @@ export function AdminShell() {
     return onIncidentArrival((inc) => {
       push(`Nouvel incident : ${TYPE_LABEL[inc.type]}`, inc.description)
       // Son réservé aux SOS et à la violence, et seulement si l'utilisateur l'a activé.
-      if (soundRef.current && (inc.type === 'sos' || inc.type === 'violence')) beep()
+      if (soundRef.current && (inc.type === 'sos' || inc.type === 'violence' || inc.source === 'temoin')) beep()
     })
   }, [push])
 

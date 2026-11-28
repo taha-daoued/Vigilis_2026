@@ -1,10 +1,11 @@
 // Implémentation FastAPI + Firebase des contrats de ../api.ts (activée par VITE_DATA_MODE=http).
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { DEFAULT_PREFS } from '../../lib/seeds'
-import type { AuthApi, IncidentsApi, PrefsApi, Services, SosApi } from '../api'
-import type { AlertLog, Incident, PrivacyPrefs, Role, SystemHealth, User } from '../types'
-import { API_URL, apiFetch, firebaseAuth } from './client'
+import type { AuthApi, IncidentsApi, PrefsApi, ReportsApi, Services, SosApi } from '../api'
+import type { Incident, LogPage, PrivacyPrefs, Role, SystemHealth, User } from '../types'
+import { API_URL, apiBlob, apiFetch, firebaseAuth } from './client'
 import { RealtimeClient } from './realtime'
+import { wsUrl } from './urls'
 
 const USER_KEY = 'vigilis.http.user'
 const PREFS_KEY = 'vigilis.http.prefs'
@@ -39,7 +40,7 @@ const POLL_WITH_SOCKET_MS = 30000
 let socketClient: RealtimeClient | undefined
 function realtime(): RealtimeClient {
   socketClient ??= new RealtimeClient({
-    url: `${API_URL.replace(/^http/, 'ws')}/ws`,
+    url: wsUrl(API_URL, window.location.href),
     getToken: async () => {
       const a = firebaseAuth()
       await a.authStateReady()
@@ -101,9 +102,7 @@ const incidents: IncidentsApi = {
   async listCameras() {
     return [] // pas de caméra réelle tant que le service IA n'est pas branché
   },
-  async listLogs() {
-    return auth.current()?.role === 'admin' ? apiFetch<AlertLog[]>('/logs') : []
-  },
+  searchLogs: (query) => apiFetch<LogPage>('/logs/search', { method: 'POST', body: query }),
   async getHealth(): Promise<SystemHealth> {
     const apiUp = await apiFetch<{ status: string }>('/health')
       .then((h) => h.status === 'ok')
@@ -145,6 +144,13 @@ const incidents: IncidentsApi = {
 }
 
 const sos: SosApi = {
+  async setSituation(id, situation) {
+    await apiFetch(`/sos/${id}`, { method: 'PATCH', body: { situation } })
+    notify()
+  },
+  async updatePosition(id, position) {
+    await apiFetch(`/sos/${id}/position`, { method: 'POST', body: { position } })
+  },
   async send(user, position, positionSource) {
     const res = await apiFetch<{ id: string }>('/sos', { method: 'POST', body: { position, positionSource: positionSource.slice(0, 40) } })
     notify()
@@ -178,4 +184,27 @@ const prefs: PrefsApi = {
   },
 }
 
-export const httpServices: Services = { incidents, auth, sos, prefs }
+const reports: ReportsApi = {
+  async create(input) {
+    const res = await apiFetch<{ id: string }>('/reports', { method: 'POST', body: input })
+    notify()
+    return res.id
+  },
+  async uploadVideo(id, video) {
+    await apiBlob(`/reports/${id}/video`, { method: 'PUT', body: video })
+    notify()
+  },
+  async loadVideo(id) {
+    return (await apiBlob(`/reports/${id}/video`)).blob()
+  },
+  async review(id, verdict, type) {
+    await apiFetch(`/reports/${id}/review`, { method: 'PATCH', body: { verdict, type } })
+    notify()
+  },
+  async withdrawConsent(id) {
+    await apiFetch(`/reports/${id}/consent`, { method: 'PATCH', body: { trainingConsent: false } })
+    notify()
+  },
+}
+
+export const httpServices: Services = { incidents, auth, sos, prefs, reports }

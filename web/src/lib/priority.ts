@@ -8,11 +8,14 @@ const STATUS_RANK = { nouveau: 0, en_cours: 1, cloture: 2 } as const
 
 /**
  * Ordre d'urgence : d'abord les « nouveaux », puis « en cours », puis clos ;
- * dans chaque groupe : SOS, puis score décroissant, puis le plus ancien (il attend depuis plus longtemps).
+ * dans chaque groupe : SOS, puis signalements de témoins à vérifier, puis score décroissant, puis le plus ancien (il attend depuis plus longtemps).
  */
 export function comparePriority(a: Incident, b: Incident): number {
   if (STATUS_RANK[a.status] !== STATUS_RANK[b.status]) return STATUS_RANK[a.status] - STATUS_RANK[b.status]
   if ((a.type === 'sos') !== (b.type === 'sos')) return a.type === 'sos' ? -1 : 1
+  const wa = a.source === 'temoin' && !a.verdict
+  const wb = b.source === 'temoin' && !b.verdict
+  if (wa !== wb) return wa ? -1 : 1 // un humain doit regarder : aucun score ne le classe
   const sa = a.score ?? -1
   const sb = b.score ?? -1
   if (sa !== sb) return sb - sa

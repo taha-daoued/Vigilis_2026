@@ -1,5 +1,7 @@
 """Point d'entrée FastAPI : liaison entre le service IA, Firestore et le dashboard."""
+import logging
 import threading
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
@@ -11,14 +13,28 @@ from app.detections import router as detections_router
 from app.incidents import router as incidents_router
 from app.realtime import RealtimeHub
 from app.realtime import router as realtime_router
+from app.media import VideoStore
+from app.reports import router as reports_router
+from app.reports import videos_dir
 from app.sos import router as sos_router
 from app.sos import warm_up_repository
+
+
+def purge_videos_forever() -> None:
+    """Supprime les vidéos expirées au démarrage puis toutes les heures."""
+    while True:
+        try:
+            VideoStore(videos_dir(get_settings())).purge()
+        except Exception:  # noqa: BLE001 : la purge ne doit jamais arrêter le serveur
+            logging.getLogger("app").warning("purge des vidéos impossible", exc_info=True)
+        time.sleep(3600)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # En arrière-plan : le serveur répond tout de suite, la copie des alertes se charge pendant ce temps (environ 8 s mesurés).
     threading.Thread(target=warm_up_repository, daemon=True).start()
+    threading.Thread(target=purge_videos_forever, daemon=True).start()
     yield
 
 
@@ -28,7 +44,7 @@ def create_app(warm_up: bool = False) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().origins,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "PUT"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
 
@@ -44,6 +60,7 @@ def create_app(warm_up: bool = False) -> FastAPI:
 
     app.state.hub = RealtimeHub()  # administrateurs connectés en WebSocket (voir app/realtime.py)
     app.include_router(sos_router)
+    app.include_router(reports_router)
     app.include_router(incidents_router)
     app.include_router(detections_router)
     app.include_router(realtime_router)

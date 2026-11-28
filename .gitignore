@@ -36,3 +36,7 @@ ai/runs/
 # ai_onnx : modeles exportes (jamais dans Git)
 *.onnx
 ai_onnx/models/
+
+# videos des temoins (donnees privees, jamais dans Git)
+backend/data/
+!web/.env.tunnel

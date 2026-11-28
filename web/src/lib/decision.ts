@@ -3,7 +3,7 @@
 import type { IncidentType } from '../services/types'
 
 /** Valeurs de démonstration. Les vraies valeurs seront calibrées sur les vidéos de test (à mesurer). */
-export const THRESHOLDS: Record<Exclude<IncidentType, 'sos'>, number> = {
+export const THRESHOLDS: Record<Exclude<IncidentType, 'sos' | 'autre'>, number> = {
   violence: 0.7,
   chute: 0.7,
   vol: 0.5, // module expérimental : seuil plus bas

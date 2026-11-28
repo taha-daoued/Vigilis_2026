@@ -4,7 +4,7 @@ import type { Camera, IncidentType } from '../services'
 import { THRESHOLDS } from './decision'
 import { DEMO_CENTER, offsetMeters } from './geo'
 
-export type Scenario = Exclude<IncidentType, 'sos'>
+export type Scenario = Exclude<IncidentType, 'sos' | 'autre'>
 
 const DESCRIPTIONS: Record<Scenario, string[]> = {
   violence: [

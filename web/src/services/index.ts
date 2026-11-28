@@ -11,5 +11,5 @@ const mode = import.meta.env.VITE_DATA_MODE ?? 'mock'
 export const isMock = mode !== 'http'
 
 export const services: Services = isMock ? mockServices : httpServices
-export const { incidents: incidentsApi, auth: authApi, sos: sosApi, prefs: prefsApi } = services
+export const { incidents: incidentsApi, auth: authApi, sos: sosApi, prefs: prefsApi, reports: reportsApi } = services
 export type * from './types'

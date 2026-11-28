@@ -87,7 +87,7 @@ def test_reopening_clears_assignment_and_resolution():
 
 def test_logs_are_admin_only(ctx):
     client, _ = ctx
-    assert client.get("/logs", headers=bearer("tok-user")).status_code == 403
+    assert client.post("/logs/search", json={}, headers=bearer("tok-user")).status_code == 403
     client.patch("/incidents/a-u1", json={"status": "en_cours"}, headers=bearer("tok-admin"))
-    r = client.get("/logs", headers=bearer("tok-admin"))
-    assert r.status_code == 200 and r.json()[0]["kind"] == "prise_en_charge" and r.json()[0]["at"].endswith("Z")
+    r = client.post("/logs/search", json={}, headers=bearer("tok-admin"))
+    assert r.status_code == 200 and r.json()["items"][0]["kind"] == "prise_en_charge" and r.json()["items"][0]["at"].endswith("Z")

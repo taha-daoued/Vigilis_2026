@@ -3,8 +3,9 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.audit import LOG_WINDOW, search_logs
 from app.auth import CurrentUser, require_admin, require_user
-from app.models import StatusUpdate
+from app.models import LogQuery, StatusUpdate
 from app.realtime import RealtimeHub, get_hub
 from app.repository import AlertRepository
 from app.sos import get_repository
@@ -70,6 +71,10 @@ def update_status(
     return serialize({**alert, **fields})
 
 
-@router.get("/logs")
-def list_logs(_: CurrentUser = Depends(require_admin), repo: AlertRepository = Depends(get_repository)):
-    return [serialize(r) for r in repo.list_logs()]
+@router.post("/logs/search")
+def search_audit_logs(body: LogQuery, _: CurrentUser = Depends(require_admin), repo: AlertRepository = Depends(get_repository)):
+    """Une page du journal d'audit (lecture seule ; POST pour garder les filtres hors de l'adresse)."""
+    # l'historique d'un incident n'a pas besoin des alertes : le type n'est joint que pour le journal global
+    alerts = [] if body.incident_id else repo.list_alerts(None)
+    result = search_logs(repo.list_logs(LOG_WINDOW), alerts, body)
+    return {**result, "items": [serialize(r) for r in result["items"]]}

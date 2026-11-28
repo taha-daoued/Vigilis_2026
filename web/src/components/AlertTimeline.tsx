@@ -9,7 +9,7 @@ function resultText(i: Incident): string {
 
 export function AlertTimeline({ incident: i }: { incident: Incident }) {
   const steps: { label: string; at?: string; text: string }[] = [
-    { label: 'Envoyée', at: i.createdAt, text: i.position ? 'Votre alerte est partie avec votre position.' : 'Votre alerte est partie sans position (partage GPS désactivé).' },
+    { label: 'Envoyée', at: i.createdAt, text: i.position ? 'Votre alerte est partie avec votre position.' : 'Votre alerte est partie sans position (partage désactivé ou GPS indisponible).' },
     { label: 'Reçue', at: i.receivedAt, text: "L'équipe de supervision a bien reçu votre alerte." },
     { label: 'Prise en charge', at: i.takenAt, text: i.takenAt ? `Un opérateur s'occupe de votre alerte${i.assignedTo ? ` (${i.assignedTo})` : ''}.` : 'En attente d\'un opérateur.' },
     { label: 'Clôturée', at: i.closedAt, text: i.closedAt ? resultText(i) : 'Pas encore clôturée.' },

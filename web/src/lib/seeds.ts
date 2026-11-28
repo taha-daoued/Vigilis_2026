@@ -37,6 +37,7 @@ const DESC: Record<IncidentType, string[]> = {
   chute: ['Une personne est tombée et reste immobile au sol.', 'Malaise possible : personne au sol depuis plus de 10 secondes.', "Chute détectée dans l'escalier, aucune réaction visible."],
   sos: ["Alerte SOS envoyée depuis l'application. Position GPS transmise."],
   vol: ['Geste suspect près des rayonnages (module expérimental, à vérifier).', 'Objet possiblement dissimulé (module expérimental, non confirmé).'],
+  autre: [],
   incendie: ["Flamme persistante détectée par le modèle d'incendie. À vérifier par un opérateur.", "Fumée persistante détectée (le brouillard peut l'imiter). À vérifier."],
 }
 

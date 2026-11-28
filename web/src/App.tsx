@@ -18,6 +18,7 @@ import { UserContacts } from './pages/UserContacts'
 import { UserHome } from './pages/UserHome'
 import { UserMap } from './pages/UserMap'
 import { UserPrivacy } from './pages/UserPrivacy'
+import { UserReport } from './pages/UserReport'
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
           <Route element={<UserShell />}>
             <Route path="/app" element={<UserHome />} />
             <Route path="/app/alertes" element={<UserAlerts />} />
+            <Route path="/app/signaler" element={<UserReport />} />
             <Route path="/app/carte" element={<UserMap />} />
             <Route path="/app/confidentialite" element={<UserPrivacy />} />
             <Route path="/app/contacts" element={<UserContacts />} />

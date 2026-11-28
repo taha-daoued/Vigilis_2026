@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     # Chemin du fichier de compte de service (hors du dépôt). Vide = identifiants par défaut de Google.
     google_application_credentials: str = ""
+    # Dossier des vidéos des témoins. Vide = backend/data/videos (ignoré par Git).
+    videos_dir: str = ""
 
     @property
     def origins(self) -> list[str]:

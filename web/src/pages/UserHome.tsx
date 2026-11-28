@@ -1,7 +1,8 @@
 // Accueil utilisateur : un seul objectif, le bouton SOS (appui long 1,5 s), et une ligne d'état.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { AlertTimeline } from '../components/AlertTimeline'
+import { SosLive } from '../components/SosLive'
 import { formatPosition } from '../lib/geo'
 import { useOnline } from '../lib/useOnline'
 import { usePosition } from '../lib/usePosition'
@@ -83,7 +84,8 @@ export function UserHome() {
 
   const mine = incidents.filter((i) => i.userId === user.id).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
   const open = mine.filter((i) => i.status !== 'cloture')
-  const tracked = mine.find((i) => i.id === lastId) ?? open[0]
+  // le suivi affiché ici est celui des SOS ; les signalements de témoin sont dans « Alertes »
+  const tracked = mine.find((i) => i.id === lastId) ?? open.find((i) => i.type === 'sos')
   const showTracked = tracked && tracked.id !== dismissed
 
   const send = useCallback(async () => {
@@ -99,13 +101,16 @@ export function UserHome() {
       {prefs.gpsConsent === null && (
         <section className="card space-y-3 border-brand-600 p-4" aria-labelledby="consent">
           <h2 id="consent" className="font-bold">Partager ma position ?</h2>
-          <p className="text-sm">Votre position GPS est envoyée uniquement quand vous déclenchez un SOS, jamais en continu. Vous pouvez changer d'avis à tout moment dans « Vie privée ». Sans partage, le SOS part sans position.</p>
+          <p className="text-sm">Votre position GPS n'est envoyée que pendant un SOS : à l'envoi, puis en direct tant que l'alerte est ouverte (2 h au plus). Jamais en dehors. Vous pouvez changer d'avis à tout moment dans « Vie privée ». Sans partage, le SOS part sans position.</p>
           <div className="flex gap-2">
             <button className="btn btn-primary flex-1" onClick={() => void prefsApi.update(user.id, { gpsConsent: true })}>Autoriser</button>
             <button className="btn flex-1" onClick={() => void prefsApi.update(user.id, { gpsConsent: false })}>Refuser</button>
           </div>
         </section>
       )}
+
+      {/* SOS en cours : la situation à préciser passe avant le bouton, pour être visible sans faire défiler. */}
+      {showTracked && tracked.type === 'sos' && tracked.status !== 'cloture' && <SosLive key={tracked.id} incident={tracked} user={user} />}
 
       <SosButton onTrigger={send} />
 
@@ -126,6 +131,8 @@ export function UserHome() {
           {tracked.status === 'cloture' && <button className="btn w-full" onClick={() => setDismissed(tracked.id)}>Masquer</button>}
         </section>
       )}
+
+      <Link className="btn w-full py-3" to="/app/signaler">Témoin d'un incident ? Filmer et signaler</Link>
 
       <p className="rounded-xl border border-line bg-surface-2 p-3.5 text-sm font-semibold">
         Appelez les secours locaux en cas de danger immédiat. Vigilis ne remplace pas les services d'urgence.

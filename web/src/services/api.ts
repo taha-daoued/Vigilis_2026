@@ -1,9 +1,9 @@
 // Contrats des services. Les écrans ne dépendent QUE de ces interfaces.
 // V1 : implémentation mock (services/mock). V2 : implémentation FastAPI (services/http).
-import type { AlertLog, Camera, Incident, IncidentStatus, LatLng, PrivacyPrefs, Resolution, Role, SystemHealth, User } from './types'
+import type { Camera, Incident, IncidentStatus, LatLng, LogPage, LogQuery, PrivacyPrefs, Resolution, Role, SosSituation, SystemHealth, User, Verdict, WitnessType } from './types'
 
 export interface NewDetectedIncident {
-  type: Exclude<Incident['type'], 'sos'>
+  type: Exclude<Incident['type'], 'sos' | 'autre'>
   score: number
   position: LatLng
   cameraId?: string
@@ -14,7 +14,8 @@ export interface NewDetectedIncident {
 export interface IncidentsApi {
   list(): Promise<Incident[]>
   listCameras(): Promise<Camera[]>
-  listLogs(): Promise<AlertLog[]>
+  /** Une page du journal d'audit, filtrée et triée (V2 : par le serveur). */
+  searchLogs(query: LogQuery): Promise<LogPage>
   getHealth(): Promise<SystemHealth>
   /**
    * Change le statut, assigne l'admin courant et écrit dans le journal d'audit.
@@ -44,6 +45,27 @@ export interface AuthApi {
 export interface SosApi {
   /** Crée un incident SOS : position GPS directe (ou null si GPS révoqué), sans passer par l'IA. */
   send(user: User, position: LatLng | null, positionSource: string): Promise<Incident>
+  /** Précise la situation d'un SOS ouvert (le sien). */
+  setSituation(id: string, situation: SosSituation, user: User): Promise<void>
+  /** Position en direct pendant un SOS ouvert. */
+  updatePosition(id: string, position: LatLng): Promise<void>
+}
+
+export interface NewReport {
+  declaredType: WitnessType
+  position: LatLng | null
+  trainingConsent: boolean
+}
+
+export interface ReportsApi {
+  /** Crée la fiche (l'alerte apparaît tout de suite) et renvoie son identifiant. */
+  create(input: NewReport, user: User): Promise<string>
+  uploadVideo(id: string, video: Blob): Promise<void>
+  /** Administrateur : télécharge la vidéo pour la lire. Chaque appel est journalisé. */
+  loadVideo(id: string, admin: User): Promise<Blob>
+  review(id: string, verdict: Verdict, type: WitnessType | undefined, admin: User): Promise<void>
+  /** Le témoin retire son accord d'entraînement. */
+  withdrawConsent(id: string, user: User): Promise<void>
 }
 
 export interface PrefsApi {
@@ -56,4 +78,5 @@ export interface Services {
   auth: AuthApi
   sos: SosApi
   prefs: PrefsApi
+  reports: ReportsApi
 }

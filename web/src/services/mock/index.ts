@@ -1,9 +1,13 @@
 // Implémentation V1 des services : tout se passe dans le navigateur (aucune requête réseau).
 import { DEFAULT_PREFS, DEMO_ADMIN, DEMO_PASSWORD, DEMO_USER, SYSTEM_ACTOR } from '../../lib/seeds'
 import { isToday, RESOLUTION_LABEL } from '../../lib/format'
+import { queryLogs } from '../../lib/logQuery'
+import { SITUATION_LABEL } from '../../lib/tracking'
 import type { AuthApi, IncidentsApi, PrefsApi, Services, SosApi } from '../api'
 import type { AlertKind, AlertLog, Incident, Role, SystemHealth, User } from '../types'
 import { db } from './db'
+import { mockReports } from './reports'
+import { videoStore } from './videoStore'
 
 const uid = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 const rand = (min: number, max: number) => min + Math.random() * (max - min)
@@ -30,8 +34,9 @@ const incidents: IncidentsApi = {
       incidentsToday: d.incidents.filter((i) => i.cameraId === c.id && isToday(i.createdAt)).length,
     }))
   },
-  async listLogs() {
-    return db.get().logs
+  async searchLogs(query) {
+    const d = db.get()
+    return queryLogs(d.logs, d.incidents, query)
   },
   async getHealth(): Promise<SystemHealth> {
     const d = db.get()
@@ -125,6 +130,7 @@ const incidents: IncidentsApi = {
   },
   subscribe: (l) => db.subscribe(l),
   async reset(actor) {
+    await videoStore.clear()
     db.reset(actor?.name)
   },
 }
@@ -157,7 +163,27 @@ const auth: AuthApi = {
   },
 }
 
+const openSos = (list: Incident[], id: string) => list.find((i) => i.id === id && i.type === 'sos' && i.status !== 'cloture')
+
 const sos: SosApi = {
+  async setSituation(id, situation, user) {
+    db.update((d) => {
+      const inc = openSos(d.incidents, id)
+      if (!inc || inc.userId !== user.id || inc.situation === situation) return
+      inc.situation = situation
+      d.logs.push(log(id, 'situation', `Situation déclarée : ${SITUATION_LABEL[situation]}`, user.name))
+    })
+  },
+  async updatePosition(id, position) {
+    db.update((d) => {
+      const inc = openSos(d.incidents, id)
+      if (!inc) return
+      const start = inc.position ? [{ ...inc.position, at: inc.receivedAt }] : []
+      inc.trail = [...(inc.trail ?? start).slice(-119), { ...position, at: new Date().toISOString() }]
+      inc.position = position
+      inc.positionAt = inc.trail[inc.trail.length - 1].at
+    })
+  },
   async send(user, position, positionSource) {
     const latencyMs = Math.round(rand(300, 900)) // temps simulé entre l'envoi et la réception
     const received = Date.now()
@@ -173,7 +199,7 @@ const sos: SosApi = {
       imageUrl: 'svg:sos:0',
       description: position
         ? `Alerte SOS envoyée depuis l'application (position : ${positionSource}).`
-        : "Alerte SOS envoyée sans position (l'utilisateur a désactivé le partage GPS).",
+        : "Alerte SOS envoyée sans position (partage GPS désactivé ou position indisponible).",
       windowsConfirmed: 0,
     }
     db.update((d) => {
@@ -196,4 +222,4 @@ const prefs: PrefsApi = {
   },
 }
 
-export const mockServices: Services = { incidents, auth, sos, prefs }
+export const mockServices: Services = { incidents, auth, sos, prefs, reports: mockReports }

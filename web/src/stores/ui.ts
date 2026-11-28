@@ -40,7 +40,7 @@ interface UiState {
 export const useUi = create<UiState>((set) => ({
   supervision: false,
   soundOn: read('vigilis.sound') === '1',
-  simRunning: true,
+  simRunning: false, // aucun incident automatique tant qu'on ne l'active pas
   tourOpen: false,
   waitThresholdS: Number(read('vigilis.waitThreshold')) || DEFAULT_WAIT_THRESHOLD_S,
   setSupervision: (supervision) => set({ supervision }),
@@ -60,7 +60,7 @@ export const useUi = create<UiState>((set) => ({
   },
   resetUi() {
     UI_KEYS.forEach((k) => write(k, null))
-    set({ soundOn: false, simRunning: true, waitThresholdS: DEFAULT_WAIT_THRESHOLD_S, tourOpen: false })
+    set({ soundOn: false, simRunning: false, waitThresholdS: DEFAULT_WAIT_THRESHOLD_S, tourOpen: false })
   },
 }))
 

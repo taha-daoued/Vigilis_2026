@@ -25,6 +25,26 @@ export class ApiError extends Error {
   }
 }
 
+/** Envoi ou réception d'un fichier (vidéo) avec le jeton : corps brut, pas de JSON. */
+export async function apiBlob(path: string, init: { method?: string; body?: Blob } = {}): Promise<Response> {
+  const auth = firebaseAuth()
+  await auth.authStateReady()
+  const token = await auth.currentUser?.getIdToken()
+  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
+  if (init.body) headers['Content-Type'] = init.body.type || 'application/octet-stream'
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}${path}`, { method: init.method ?? 'GET', headers, body: init.body })
+  } catch {
+    throw new ApiError('Serveur injoignable. Le backend est-il lancé ?', 0)
+  }
+  if (!res.ok) {
+    const detail = await res.json().then((d: { detail?: unknown }) => (typeof d.detail === 'string' ? d.detail : null)).catch(() => null)
+    throw new ApiError(detail ?? `Erreur ${res.status}`, res.status)
+  }
+  return res
+}
+
 export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const auth = firebaseAuth()
   await auth.authStateReady() // Firebase restaure la session de façon asynchrone au chargement

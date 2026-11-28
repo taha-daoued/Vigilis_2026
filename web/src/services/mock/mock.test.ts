@@ -5,6 +5,9 @@ import { mockServices } from './index'
 
 const { incidents, sos, prefs } = mockServices
 
+// les 100 entrées les plus récentes, remises dans l'ordre chronologique
+const allLogs = async () => (await incidents.searchLogs({ page: 1, pageSize: 100 })).items.reverse()
+
 describe('services mock : données de départ', () => {
   beforeEach(async () => {
     await incidents.reset()
@@ -66,7 +69,7 @@ describe('services mock : SOS et workflow', () => {
     const closed = await incidents.setStatus(inc.id, 'cloture', DEMO_ADMIN, 'fausse_alerte')
     expect(closed).toMatchObject({ status: 'cloture', resolution: 'fausse_alerte' })
     expect(closed.closedAt).toBeDefined()
-    const actions = (await incidents.listLogs()).filter((l) => l.incidentId === inc.id).map((l) => l.action)
+    const actions = (await allLogs()).filter((l) => l.incidentId === inc.id).map((l) => l.action)
     expect(actions).toEqual(['SOS reçu', 'Passé en cours (assigné)', 'Clôturé', 'Résolution : Fausse alerte'])
   })
 
@@ -100,10 +103,10 @@ describe('services mock : panne caméra, santé, préférences, réinitialisatio
     const cam = await incidents.simulateCameraOutage(DEMO_ADMIN)
     expect(cam).not.toBeNull()
     expect((await incidents.listCameras()).filter((c) => c.online)).toHaveLength(onlineBefore - 1)
-    expect((await incidents.listLogs()).some((l) => l.kind === 'panne_camera' && l.incidentId === null)).toBe(true)
+    expect((await allLogs()).some((l) => l.kind === 'panne_camera' && l.incidentId === null)).toBe(true)
     expect(await incidents.restoreCameras(DEMO_ADMIN)).toBe(1)
     expect((await incidents.listCameras()).filter((c) => c.online)).toHaveLength(onlineBefore)
-    expect((await incidents.listLogs()).some((l) => l.kind === 'retablissement')).toBe(true)
+    expect((await allLogs()).some((l) => l.kind === 'retablissement')).toBe(true)
   })
 
   it('« Rétablir » ne touche pas la caméra hors ligne de départ', async () => {
@@ -133,7 +136,7 @@ describe('services mock : panne caméra, santé, préférences, réinitialisatio
     const inc = await sos.send(DEMO_USER, null, 'x')
     await incidents.setStatus(inc.id, 'cloture', DEMO_ADMIN, 'confirme')
     await incidents.reset(DEMO_ADMIN)
-    const logs = await incidents.listLogs()
+    const logs = await allLogs()
     expect(logs.filter((l) => l.kind === 'reinitialisation')).toHaveLength(1)
     expect((await incidents.list()).some((i) => i.id === inc.id)).toBe(false)
   })

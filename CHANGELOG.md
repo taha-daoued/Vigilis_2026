@@ -1,5 +1,47 @@
 # Changelog
 
+## 27/11/2026 : test sur téléphone par tunnel
+- Mode `tunnel` (`web/.env.tunnel`) : API relative `/api` relayée par le serveur d'aperçu, WebSocket compris ; domaines ngrok acceptés ; le service worker n'intercepte pas `/api`.
+- iPhone : icône d'écran d'accueil, `viewport-fit=cover` ; titre et description sans « données simulées » hors démo.
+- `scripts/tunnel.ps1` lance backend, interface, service IA et tunnel ; marche à suivre dans `docs/TUNNEL.md`.
+- Vérifié en local sans tunnel. **Non testé** : tunnel réel et téléphone.
+
+## 27/11/2026 : incidents automatiques arrêtés par défaut
+- Le simulateur du mode démo ne démarre plus seul : bouton « Activer la démo » / « Arrêter » ; la réinitialisation le laisse arrêté. Les boutons « + type » restent disponibles. Les SOS et signalements envoyés par un utilisateur sont toujours reçus.
+
+## 27/11/2026 : avis de l'IA sur les vidéos de témoins (lot 2)
+- `ai/vigilis_ai/witness.py` (à lancer sur le PC du backend : `venv\Scripts\python.exe -m vigilis_ai.witness`, clé de `ai/.env`) : prend les vidéos en attente, applique les modèles incendie, violence (A par défaut) et chute avec les règles existantes (aucun seuil nouveau), renvoie un avis, efface sa copie temporaire. Rien ne sort du PC.
+- Interface : avis par type dans le détail, mention « IA : … » dans la liste quand une règle complète est remplie, alerte si le type diffère du type déclaré. L'IA ne décide de rien et ne change pas l'ordre de la file. Mode démo : pas d'analyse.
+- Essai de fonctionnement du 27/11 (**ce n'est pas une évaluation** : quelques vidéos, une seule lecture, aucun réglage), CPU :
+  - temps de calcul : environ 11 s pour 5 à 7 s de vidéo, 16 s pour 8 s, 28 s pour 20 s (modèles déjà chargés) ;
+  - image fixe de feu tirée de l'entraînement D-Fire : feu détecté (vérifie le branchement seulement) ;
+  - vidéo sans feu D-Fire FP1 : aucune détection ;
+  - chute GMDCSA24 `Subject 1/Fall/01` (6,8 s) : **non détectée**. Avec 5 s d'immobilité exigées, une chute ne peut être détectée sur une vidéo courte que si elle survient tout au début ;
+  - violence jouée AIRTLab `violent/cam1/1` (entraînement, 4,8 s), modèle A : **non détectée** (probabilité 0,39 pour un seuil de 0,5).
+- Tests : 136 backend, 190 IA, 65 frontend ; circuit HTTP envoi, analyse, lecture admin essayé avec les vrais modèles et un dépôt en mémoire. **Non testé** : vrai Firestore, vidéo de téléphone.
+
+## 27/11/2026 : signalement par un témoin (lot 1, sans IA)
+- Utilisateur : page « Signaler un incident » (vidéo de 15 s au plus, nature obligatoire, accord d'entraînement décoché par défaut). La fiche part avant la vidéo. Retrait de l'accord dans « Alertes ».
+- Administrateur : ligne « témoin », vidéo chargée à la demande (son coupé, pas de lecture automatique, pas de bouton de téléchargement), « Confirmer », « Corriger », « Fausse alerte ». Les signalements à vérifier sont classés après les SOS et avant les détections.
+- Stockage : fichiers dans `backend/data/videos` (ignoré par Git, `VIDEOS_DIR` pour changer), fiche d'expiration à côté ; suppression après 7 jours sans accord (au démarrage, toutes les heures, à chaque envoi et lecture). Métadonnées dans Firestore ; règles inchangées. Mode démo : vidéos dans le navigateur (IndexedDB).
+- Limites : la durée de 15 s est contrôlée par le navigateur seulement (le serveur contrôle la taille et le format) ; vidéos non chiffrées sur le disque, visages non floutés ; la position est celle du témoin ; aucun export du jeu de données pour l'instant ; aucune analyse IA (lot 2).
+- Tests : 133 backend, 64 frontend, linter et build ; parcours contrôlé en mode démo avec une vidéo dessinée (aucune personne). **Non testé** : mode connecté dans le navigateur, vrai Firestore, téléphone.
+
+## 27/11/2026 : SOS avec situation et position en direct
+- Corrigé : en mode connecté, quand le GPS échouait, le SOS partait avec la position simulée du centre de la démo. Il part maintenant sans position et l'utilisateur en est informé (`lib/position.ts`) ; la position simulée ne sert plus qu'en mode démo.
+- Utilisateur : après l'envoi (inchangé, sans IA), choix facultatif « Braquage », « Enlèvement » ou « On me suit » ; position GPS réelle envoyée pendant que le SOS est ouvert (toutes les 5 s en mouvement, 15 s sinon, 2 h au plus) ; écran maintenu allumé si le navigateur le permet ; « écran discret » noir. Texte de consentement mis à jour.
+- Administrateur : situation dans la liste et le détail, trace en pointillés, âge de la dernière position (« plus de signal » après 30 s), indice « en mouvement / position fixe ».
+- Alerte : champs `situation`, `positionAt`, `trail` ; journal : nouveau type `situation`. Les positions ne sont ni journalisées ni écrites dans les logs. Règles Firestore inchangées (lecture par l'admin et l'auteur).
+- Limite : application web, le suivi s'arrête téléphone verrouillé ou application en arrière-plan. Un suivi en arrière-plan relève d'une application mobile native (perspective).
+- Tests : 124 backend, 57 frontend, linter et build. Parcours contrôlé en mode démo avec une position GPS simulée par le navigateur. **Non testé** : mode connecté, vrai Firestore, vrai téléphone.
+
+## 27/11/2026 : journal d'activité paginé et file d'incidents sur toute la hauteur
+- Backend : `app/audit.py` et `POST /logs/search` (filtres, tri, pages) à la place de `GET /logs`. Recherche et acteur dans le corps de la requête, pas dans l'adresse. Backend et frontend doivent être mis à jour ensemble.
+- Frontend : le journal n'est plus chargé avec le reste du tableau de bord. La page Journal demande une page (25, 50 ou 100 lignes), le détail d'un incident demande son seul historique (50 actions au plus). Au-delà de la page 1, la liste est figée pour ne pas se décaler. L'export CSV reprend toutes les lignes filtrées, lues par 100. Mode démo : mêmes règles (`lib/logQuery.ts`).
+- Mesure sur données synthétiques : réponse de 93 001 octets (500 lignes) avant, 4 728 octets (25 lignes) après. Les lectures Firestore ne changent pas : le backend garde toujours les 500 entrées récentes en mémoire ; les entrées plus anciennes ne sont pas consultables, comme avant.
+- Centre de commande : la liste des incidents occupe toute la hauteur à droite, la frise des 24 h passe sous la carte, lignes plus compactes avec description.
+- Tests : 118 backend, 54 frontend, linter et build ; page Journal contrôlée en mode démo (Chrome sans fenêtre). **Non testé** : mode connecté avec le vrai Firestore.
+
 ## 26/11/2026 : WebSocket vers les administrateurs
 - Backend : `app/realtime.py` (route `/ws`, concentrateur de connexions). Le jeton Firebase est envoyé dans le **premier message** (pas dans l'URL, qui serait écrite dans les journaux) ; rôle `admin` exigé, origine contrôlée, délai de 5 s, 50 connexions au plus. Le message est un simple signal `{"type":"changed"}` : aucune alerte, aucune position, aucun jeton. Signal envoyé après un SOS, une détection (création ou fusion) et un changement de statut. Dépendance ajoutée : `websockets`.
 - Frontend : `services/http/realtime.ts` (reconnexion 1, 2, 4, 8 puis 10 s ; 30 s après un refus du serveur ; relecture complète à chaque reconnexion). Repli : interrogation toutes les 2,5 s sans WebSocket, toutes les 30 s avec. La santé affiche « temps réel actif » quand le WebSocket est ouvert. Utilisateurs simples inchangés.

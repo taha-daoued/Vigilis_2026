@@ -3,7 +3,10 @@ import { memo, useMemo, useState } from 'react'
 import { STATUS_LABEL, TYPE_LABEL, relativeTime } from '../lib/format'
 import { comparePriority } from '../lib/priority'
 import type { Incident, IncidentStatus, IncidentType } from '../services'
+import { SITUATION_LABEL } from '../lib/tracking'
+import { aiDetected } from '../lib/report'
 import { ResolutionBadge, StatusBadge, TypeBadge } from './badges'
+import { Icon } from './Icon'
 import { WaitCounter } from './WaitCounter'
 
 type StatusFilter = IncidentStatus | 'actifs' | 'tous'
@@ -30,24 +33,30 @@ const Row = memo(function Row({ i, selected, fresh, thresholdS, onOpen, onShowOn
   fresh: boolean
   thresholdS: number
 } & Pick<Props, 'onOpen' | 'onShowOnMap' | 'onTake' | 'onRequestClose'>) {
+  const mapTitle = i.position ? 'Voir sur la carte' : 'Position non transmise'
   return (
-    <li className="row-item" data-selected={selected} data-status={i.status}>
-      <button onClick={() => onOpen(i.id)} aria-current={selected} className="flex min-h-11 w-full flex-col gap-1.5 px-4 pt-3 text-left hover:bg-surface-2/60">
-        <span className="flex items-center justify-between gap-2">
+    <li className="row-item" data-selected={selected} data-status={i.status} data-fresh={fresh}>
+      <button onClick={() => onOpen(i.id)} aria-current={selected} className="flex w-full flex-col gap-0.5 px-4 pt-2 text-left hover:bg-surface-2/60">
+        <span className="flex items-center gap-2">
           <TypeBadge type={i.type} experimental={i.experimental} />
-          <StatusBadge status={i.status} />
+          <span className="truncate text-xs text-muted">
+            {relativeTime(i.createdAt)} · {i.source === 'temoin' ? `témoin · ${i.hasVideo ? 'vidéo' : 'sans vidéo'} · ${i.verdict ? 'vérifié' : 'à vérifier'}${aiDetected(i).length ? ` · IA : ${aiDetected(i).map((k) => TYPE_LABEL[k]).join(', ')}` : ''}` : i.score === undefined ? 'sans IA' : `score ${i.score.toFixed(2)}`}{!i.position && ' · sans position'}
+          </span>
+          <span className="ml-auto shrink-0"><StatusBadge status={i.status} /></span>
         </span>
-        <span className="flex flex-wrap items-center justify-between gap-x-2 text-xs text-muted">
-          <span>{relativeTime(i.createdAt)}{fresh && <strong className="ml-2 text-danger">NOUVEAU</strong>}</span>
-          <span>{i.type === 'sos' ? 'sans IA' : `score ${i.score!.toFixed(2)}`}{!i.position && ' · sans position'}</span>
+        <span className="truncate text-sm">
+          {i.situation && <strong className="mr-1.5 rounded bg-danger/15 px-1.5 py-0.5 text-xs text-danger"><span aria-hidden="true">⚠ </span>{SITUATION_LABEL[i.situation]}</strong>}
+          {i.description}
         </span>
-        {i.status === 'nouveau' && <WaitCounter receivedAt={i.receivedAt} thresholdS={thresholdS} />}
-        {i.status === 'cloture' && i.resolution && <ResolutionBadge resolution={i.resolution} />}
       </button>
-      <div className="flex flex-wrap gap-1.5 px-4 pb-3 pt-1.5">
-        {i.status === 'nouveau' && <button className="btn btn-primary btn-sm" onClick={() => onTake(i)}>Prendre en charge</button>}
-        <button className="btn btn-sm" disabled={!i.position} title={i.position ? undefined : 'Position non transmise'} onClick={() => onShowOnMap(i.id)}>Voir sur la carte</button>
-        {i.status !== 'cloture' && <button className="btn btn-sm" onClick={() => onRequestClose(i)}>Clôturer…</button>}
+      <div className="flex items-center gap-1.5 px-4 pb-2 pt-1">
+        {i.status === 'nouveau' && <WaitCounter receivedAt={i.receivedAt} thresholdS={thresholdS} compact />}
+        {i.status === 'cloture' && i.resolution && <ResolutionBadge resolution={i.resolution} />}
+        <span className="ml-auto flex shrink-0 gap-1.5">
+          {i.status === 'nouveau' && <button className="btn btn-primary btn-sm" onClick={() => onTake(i)}>Prendre en charge</button>}
+          <button className="btn btn-sm !min-w-9 !px-2" disabled={!i.position} title={mapTitle} aria-label={mapTitle} onClick={() => onShowOnMap(i.id)}><Icon name="map" size={16} /></button>
+          {i.status !== 'cloture' && <button className="btn btn-sm" onClick={() => onRequestClose(i)}>Clôturer…</button>}
+        </span>
       </div>
     </li>
   )
@@ -72,37 +81,37 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
     return [...filtered].sort(cmp[sort])
   }, [incidents, type, status, sort])
 
+  const newCount = rows.filter((i) => i.status === 'nouveau').length
+
   return (
     <section aria-label="File de priorité" className="flex h-full min-h-0 flex-col">
-      <div className="grid grid-cols-2 gap-2.5 border-b border-line bg-surface-2/40 p-3">
-        <label className="text-xs font-semibold text-muted">Type
-          <select className={`${sel} mt-1 block`} value={type} onChange={(e) => setType(e.target.value as IncidentType | 'tous')}>
-            <option value="tous">Tous</option>
+      <header className="space-y-2 border-b border-line bg-surface-2/40 px-3 py-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-base font-extrabold">Incidents <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">{rows.length}</span></h2>
+          <p className="text-xs font-semibold text-muted">{newCount} à prendre en charge</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <select aria-label="Filtrer par type" className={sel} value={type} onChange={(e) => setType(e.target.value as IncidentType | 'tous')}>
+            <option value="tous">Tous les types</option>
             {(Object.keys(TYPE_LABEL) as IncidentType[]).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
           </select>
-        </label>
-        <label className="text-xs font-semibold text-muted">Statut
-          <select className={`${sel} mt-1 block`} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-            <option value="actifs">À traiter (nouveau + en cours)</option>
-            <option value="tous">Tous</option>
+          <select aria-label="Filtrer par statut" className={sel} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
+            <option value="actifs">Ouverts</option>
+            <option value="tous">Tous les statuts</option>
             {(Object.keys(STATUS_LABEL) as IncidentStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
-        </label>
-        <label className="text-xs font-semibold text-muted">Tri
-          <select className={`${sel} mt-1 block`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="priorite">Priorité (SOS, score, ancienneté)</option>
-            <option value="recent">Plus récent</option>
-            <option value="score">Score décroissant</option>
+          <select aria-label="Trier la liste" className={sel} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="priorite">Tri : priorité</option>
+            <option value="recent">Tri : plus récent</option>
+            <option value="score">Tri : score</option>
           </select>
-        </label>
-        <label className="text-xs font-semibold text-muted">Attente maximale
-          <select className={`${sel} mt-1 block`} value={waitThresholdS} onChange={(e) => onThresholdChange(Number(e.target.value))}>
-            <option value={60}>1 min</option>
-            <option value={120}>2 min (défaut)</option>
-            <option value={300}>5 min</option>
+          <select aria-label="Attente maximale avant alerte" className={sel} value={waitThresholdS} onChange={(e) => onThresholdChange(Number(e.target.value))}>
+            <option value={60}>Attente max. 1 min</option>
+            <option value={120}>Attente max. 2 min</option>
+            <option value={300}>Attente max. 5 min</option>
           </select>
-        </label>
-      </div>
+        </div>
+      </header>
       <ul aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 divide-y divide-line overflow-auto">
         {rows.length === 0 && <li className="grid place-items-center gap-1 p-8 text-center text-sm text-muted"><span className="text-2xl" aria-hidden="true">✓</span>Aucun incident pour ces filtres.</li>}
         {rows.slice(0, limit).map((i) => (

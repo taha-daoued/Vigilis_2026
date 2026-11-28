@@ -6,6 +6,7 @@ export const TYPE_LABEL: Record<IncidentType, string> = {
   sos: 'SOS',
   vol: 'Vol',
   incendie: 'Incendie',
+  autre: 'Autre',
 }
 
 export const STATUS_LABEL: Record<IncidentStatus, string> = {
@@ -79,4 +80,10 @@ export const KIND_LABEL: Record<AlertKind, string> = {
   panne_camera: 'Panne caméra simulée',
   retablissement: 'Rétablissement caméra',
   reinitialisation: 'Réinitialisation',
+  situation: 'Situation SOS',
+  signalement: 'Signalement témoin',
+  video_consultee: 'Vidéo consultée',
+  verification: 'Vérification',
+  consentement: 'Consentement',
+  analyse_ia: 'Analyse IA',
 }

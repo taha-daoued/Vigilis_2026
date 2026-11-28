@@ -23,7 +23,7 @@ const SCENARIOS: { type: Scenario; label: string }[] = [
 ]
 
 export function CommandCenter() {
-  const { incidents, cameras, logs, health, ready } = useData()
+  const { incidents, cameras, health, ready } = useData()
   const user = useSession((s) => s.user)!
   const { supervision, simRunning, setSimRunning, waitThresholdS, setWaitThreshold } = useUi()
   const pushToast = useToasts((s) => s.push)
@@ -64,32 +64,32 @@ export function CommandCenter() {
   if (!ready) return <p className="p-6 text-muted">Chargement des incidents…</p>
 
   return (
-    <div className="flex h-full min-h-[560px] flex-col">
-      {!supervision && <StatusBar incidents={incidents} cameras={cameras} health={health} />}
-      {!supervision && isMock && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5" role="group" aria-label="Simulateur d'incidents">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted"><span className={`size-2 rounded-full ${simRunning ? "bg-ok" : "bg-warn"}`} aria-hidden="true" />Simulateur {simRunning ? 'en marche' : 'en pause'}</span>
-          <button className="btn btn-sm" onClick={() => setSimRunning(!simRunning)} aria-pressed={!simRunning}>{simRunning ? 'Pause' : 'Reprendre'}</button>
-          {SCENARIOS.map((s) => (
-            <button key={s.type} className="btn btn-sm" aria-label={`Simuler : ${s.label}`} onClick={() => void triggerScenario(s.type, cameras)}>+ {s.label}</button>
-          ))}
-        </div>
-      )}
-
-      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="h-[40vh] min-h-64 flex-1 lg:h-auto"><LiveMap incidents={live} cameras={cameras} focusId={focusId} freshIds={freshIds} onSelect={open} /></div>
-        <aside className={`h-[50vh] w-full overflow-hidden border-t border-line bg-surface lg:h-auto lg:border-l lg:border-t-0 ${supervision ? 'lg:w-[34rem]' : 'lg:w-[26rem]'}`}>
-          <PriorityQueue incidents={incidents} selectedId={detailId} freshIds={freshIds} waitThresholdS={waitThresholdS} onThresholdChange={setWaitThreshold}
-            onOpen={open} onShowOnMap={showOnMap} onTake={take} onRequestClose={requestClose} />
-        </aside>
-        {detail && (
-          <div className="absolute inset-y-0 right-0 z-[1100] w-full border-l border-line shadow-2xl lg:w-[46rem]">
-            <IncidentDetail incident={detail} incidents={incidents} cameras={cameras} logs={logs} onClose={() => setDetailId(null)} onOpen={open} onRequestClose={requestClose} />
+    // Grille : à droite la file sur TOUTE la hauteur ; à gauche les indicateurs, la carte, puis la frise sous la carte.
+    // Sur petit écran, tout s'empile dans cet ordre : indicateurs, carte, file, frise.
+    <div className={`relative flex h-full min-h-[560px] flex-col lg:grid lg:grid-rows-[auto_minmax(0,1fr)_auto] ${supervision ? 'lg:grid-cols-[minmax(0,1fr)_38rem]' : 'lg:grid-cols-[minmax(0,1fr)_32rem]'}`}>
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        {!supervision && <StatusBar incidents={incidents} cameras={cameras} health={health} />}
+        {!supervision && isMock && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5" role="group" aria-label="Simulateur d'incidents">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted"><span className={`size-2 rounded-full ${simRunning ? "bg-ok" : "bg-warn"}`} aria-hidden="true" />Incidents automatiques : {simRunning ? 'activés' : 'arrêtés'}</span>
+            <button className={`btn btn-sm ${simRunning ? '' : 'btn-primary'}`} onClick={() => setSimRunning(!simRunning)} aria-pressed={simRunning}>{simRunning ? 'Arrêter' : 'Activer la démo'}</button>
+            {SCENARIOS.map((s) => (
+              <button key={s.type} className="btn btn-sm" aria-label={`Simuler : ${s.label}`} onClick={() => void triggerScenario(s.type, cameras)}>+ {s.label}</button>
+            ))}
           </div>
         )}
       </div>
-
-      {!supervision && <DayTimeline incidents={incidents} selectedId={detailId} onOpen={open} />}
+      <div className="h-[40vh] min-h-64 lg:col-start-1 lg:row-start-2 lg:h-auto lg:min-h-0"><LiveMap incidents={live} cameras={cameras} focusId={focusId} freshIds={freshIds} onSelect={open} /></div>
+      <aside className="h-[70vh] w-full shrink-0 overflow-hidden border-t border-line bg-surface lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-auto lg:min-h-0 lg:border-l lg:border-t-0">
+        <PriorityQueue incidents={incidents} selectedId={detailId} freshIds={freshIds} waitThresholdS={waitThresholdS} onThresholdChange={setWaitThreshold}
+          onOpen={open} onShowOnMap={showOnMap} onTake={take} onRequestClose={requestClose} />
+      </aside>
+      {!supervision && <div className="min-w-0 lg:col-start-1 lg:row-start-3"><DayTimeline incidents={incidents} selectedId={detailId} onOpen={open} /></div>}
+      {detail && (
+        <div className="absolute inset-y-0 right-0 z-[1100] w-full border-l border-line shadow-2xl lg:w-[46rem]">
+          <IncidentDetail incident={detail} incidents={incidents} cameras={cameras} onClose={() => setDetailId(null)} onOpen={open} onRequestClose={requestClose} />
+        </div>
+      )}
       <ResolutionDialog incident={closing} onCancel={() => setClosing(null)} onConfirm={confirmClose} />
     </div>
   )

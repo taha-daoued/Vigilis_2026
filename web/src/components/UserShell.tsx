@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { startDataSync } from '../stores/data'
 import { useSession } from '../stores/session'
+import { useSosTracking } from '../lib/useSosTracking'
 import { DemoBanner } from './DemoBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { BrandMark, Icon, type IconName } from './Icon'
@@ -19,6 +20,7 @@ export function UserShell() {
   const { user, logout } = useSession()
   const navigate = useNavigate()
   useEffect(() => { startDataSync() }, [])
+  useSosTracking() // reste actif quel que soit l'onglet ouvert
 
   return (
     <div className="min-h-full bg-bg text-ink">

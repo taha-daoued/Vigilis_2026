@@ -1,10 +1,18 @@
 // Mini-carte non interactive : position d'un incident ou de l'utilisateur.
-import { MapContainer, Marker, TileLayer } from 'react-leaflet'
+import { useEffect } from 'react'
+import { MapContainer, Marker, Polyline, TileLayer, useMap } from 'react-leaflet'
 import type { LatLng } from '../services'
 import { markerIcon } from './mapIcons'
 import type { IncidentType } from '../services'
 
-export function MiniMap({ position, type, label }: { position: LatLng; type: IncidentType; label: string }) {
+/** La carte suit la position quand elle change (SOS en direct). */
+function Follow({ position }: { position: LatLng }) {
+  const map = useMap()
+  useEffect(() => { map.setView([position.lat, position.lng], map.getZoom(), { animate: false }) }, [map, position.lat, position.lng])
+  return null
+}
+
+export function MiniMap({ position, type, label, trail }: { position: LatLng; type: IncidentType; label: string; trail?: LatLng[] }) {
   return (
     <MapContainer
       center={[position.lat, position.lng]}
@@ -19,6 +27,8 @@ export function MiniMap({ position, type, label }: { position: LatLng; type: Inc
       aria-label={label}
     >
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <Follow position={position} />
+      {trail && <Polyline positions={trail.map((p): [number, number] => [p.lat, p.lng])} pathOptions={{ color: '#dc2626', weight: 4, dashArray: '6 6' }} interactive={false} />}
       <Marker position={[position.lat, position.lng]} icon={markerIcon(type, false, false)} interactive={false} />
     </MapContainer>
   )

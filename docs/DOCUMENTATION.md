@@ -58,9 +58,18 @@ FastAPI, firebase-admin, pydantic. Configuration par `backend/.env` (modèle : `
 | `GET /health` | public | état du serveur |
 | `GET /me` | utilisateur connecté | identité et rôle vérifiés |
 | `POST /sos` | utilisateur connecté | crée une alerte SOS (position facultative) |
+| `PATCH /sos/{id}` | auteur du SOS | situation `braquage` / `enlevement` / `suivi` (facultative), SOS non clôturé |
+| `POST /sos/{id}/position` | auteur du SOS | position en direct : SOS non clôturé et de moins de 2 h, 3 s au moins entre deux écritures, 120 points de trace |
+| `POST /reports` | connecté | signalement témoin : nature (`incendie`, `violence`, `chute`, `autre`), position facultative, accord d'entraînement ; 3 par heure et par compte |
+| `PUT /reports/{id}/video` | auteur | vidéo en corps brut (MP4, MOV, WebM), 30 Mo au plus, une seule, dans les 10 min |
+| `GET /reports/{id}/video` | admin | lecture ; chaque consultation est journalisée |
+| `PATCH /reports/{id}/review` | admin | `confirme`, `corrige` (avec le type) ou `fausse_alerte` (clôture) |
+| `PATCH /reports/{id}/consent` | auteur | retrait de l'accord d'entraînement |
+| `GET /reports/pending-analysis`, `GET /reports/{id}/video/ai` | **service IA** (clé API) | vidéos de témoins en attente d'analyse |
+| `POST /reports/{id}/analysis` | **service IA** | avis par type (`detecte`, `indice`, `rien`, `indisponible`) ; ne change ni le type, ni le statut, ni la décision |
 | `GET /incidents` | connecté | admin : tous ; utilisateur : les siens |
 | `PATCH /incidents/{id}` | admin | statut `nouveau` / `en_cours` / `cloture` ; résolution obligatoire à la clôture ; journal d'audit |
-| `GET /logs` | admin | journal d'audit |
+| `POST /logs/search` | admin | une page du journal d'audit (lecture seule) : filtres, tri, `pageSize` de 1 à 100 (25 par défaut) ; filtres dans le corps, donc absents des logs d'accès ; porte sur les 500 entrées les plus récentes |
 | `POST /incidents` | **service IA seulement** (`X-API-Key`) | crée une alerte issue d'une caméra |
 
 ### Authentification et rôles
