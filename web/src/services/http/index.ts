@@ -1,6 +1,7 @@
 // Implémentation FastAPI + Firebase des contrats de ../api.ts (activée par VITE_DATA_MODE=http).
 import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth'
 import { authErrorMessage } from './authErrors'
+import { disablePush } from './push'
 import { DEFAULT_PREFS } from '../../lib/seeds'
 import type { AuthApi, IncidentsApi, PrefsApi, ReportsApi, Services, SosApi } from '../api'
 import type { Incident, LogPage, PrivacyPrefs, Role, SystemHealth, User } from '../types'
@@ -97,7 +98,9 @@ const auth: AuthApi = {
     } catch {
       /* ignoré */
     }
-    void signOut(firebaseAuth())
+    // L'appareil est retiré des notifications avant la fermeture de la session (3 s au plus si le serveur ne répond pas).
+    const wait = new Promise<void>((resolve) => setTimeout(resolve, 3000))
+    void Promise.race([disablePush(), wait]).finally(() => signOut(firebaseAuth()))
   },
   current: () => readJson<User | null>(USER_KEY, null),
   demoAccounts: () => [],

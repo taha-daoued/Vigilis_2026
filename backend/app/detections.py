@@ -4,8 +4,10 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 
+from app.audit import TYPE_LABEL
 from app.auth import require_ai_key
 from app.models import DetectionRequest
+from app.notifications import get_announcer
 from app.realtime import RealtimeHub, get_hub
 from app.repository import AlertRepository
 from app.sos import get_repository
@@ -52,6 +54,7 @@ def create_detection(
     body: DetectionRequest,
     repo: AlertRepository = Depends(get_repository),
     hub: RealtimeHub = Depends(get_hub),
+    announce=Depends(get_announcer),
 ):
     now = datetime.now(timezone.utc)
     if body.event_id:  # un événement qui dure : on met à jour l'incident ouvert au lieu d'en créer un autre
@@ -88,4 +91,5 @@ def create_detection(
     log = {"kind": "detection", "action": f"Détection {body.type} (score {body.score:.2f})", "actor": "service-ia", "at": now}
     alert_id = repo.create_alert(alert, log)
     hub.notify()
+    announce(f"Détection caméra : {TYPE_LABEL[body.type].lower()}")  # nouvel incident seulement, pas ses mises à jour
     return JSONResponse({"id": alert_id, "status": "nouveau", "duplicate": False}, status_code=status.HTTP_201_CREATED)

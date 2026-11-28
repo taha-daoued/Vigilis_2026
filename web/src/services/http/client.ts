@@ -6,16 +6,20 @@ import { tunnelHeaders } from './urls'
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
 /** Initialisation paresseuse : en mode démo (mock), Firebase n'est jamais initialisé. */
-export function firebaseAuth() {
-  const app = getApps().length
+export function firebaseApp() {
+  return getApps().length
     ? getApp()
     : initializeApp({
         apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
         authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
         projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
         appId: import.meta.env.VITE_FIREBASE_APP_ID,
+        messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
       })
-  return getAuth(app)
+}
+
+export function firebaseAuth() {
+  return getAuth(firebaseApp())
 }
 
 export class ApiError extends Error {
@@ -67,6 +71,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
       .catch(() => null)
     throw new ApiError(detail ?? `Erreur ${res.status}`, res.status)
   }
+  if (res.status === 204) return undefined as T // réussite sans contenu
   // Une page HTML à la place du JSON (tunnel, proxy) : message clair plutôt que l'erreur brute du navigateur.
   try {
     return (await res.json()) as T

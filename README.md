@@ -68,7 +68,7 @@ HTTPS est utile : la géolocalisation navigateur l'exige.
 | Santé, latence, pannes caméra | Simulées | Mesures réelles du service IA, de l'API et du temps réel |
 | Statistiques, fausses alertes | Calculées sur les données simulées | Calculées sur les vraies résolutions des admins |
 | Images | Vignettes SVG, visages floutés | Images réelles floutées |
-| Notifications | Toast dans l'interface | FCM / e-mail |
+| Notifications | Toast dans l'interface | Toast, et push FCM aux administrateurs (pas d'e-mail) |
 
 La page « Performance et conformité » reprend les mesures des documents d'évaluation, avec leurs limites. Le vol est expérimental. 24/7 est une architecture cible.
 

@@ -73,6 +73,10 @@ describe('lecture : admin', () => {
 })
 
 describe('écriture : refusée à tout le monde côté client', () => {
+  it("personne n'enregistre un appareil de notification directement (même dans son propre profil)", async () => {
+    await assertFails(setDoc(doc(user(), 'users/u1'), { fcmTokens: ['x'] }, { merge: true }))
+    await assertFails(setDoc(doc(admin(), 'users/u1'), { fcmTokens: ['x'] }, { merge: true }))
+  })
   it('visiteur, utilisateur et admin ne peuvent rien écrire dans alerts', async () => {
     for (const db of [anon(), user(), admin()]) {
       await assertFails(setDoc(doc(db, 'alerts/nouveau'), { type: 'sos', userId: 'u1' }))

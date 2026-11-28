@@ -14,6 +14,8 @@ from app.incidents import router as incidents_router
 from app.realtime import RealtimeHub
 from app.realtime import router as realtime_router
 from app.media import VideoStore
+from app.notifications import FcmPush, FirestoreDevices, InMemoryDevices, Notifier
+from app.notifications import router as notifications_router
 from app.reports import router as reports_router
 from app.reports import videos_dir
 from app.sos import router as sos_router
@@ -44,7 +46,7 @@ def create_app(warm_up: bool = False) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().origins,
-        allow_methods=["GET", "POST", "PATCH", "PUT"],
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
 
@@ -59,6 +61,10 @@ def create_app(warm_up: bool = False) -> FastAPI:
         return {"uid": user.uid, "email": user.email, "role": user.role}
 
     app.state.hub = RealtimeHub()  # administrateurs connectés en WebSocket (voir app/realtime.py)
+    # Notifications réelles seulement pour le vrai serveur : les tests n'envoient jamais rien.
+    app.state.devices = FirestoreDevices(get_settings()) if warm_up else InMemoryDevices()
+    app.state.notifier = Notifier(app.state.devices, FcmPush(get_settings())) if warm_up else None
+    app.include_router(notifications_router)
     app.include_router(sos_router)
     app.include_router(reports_router)
     app.include_router(incidents_router)

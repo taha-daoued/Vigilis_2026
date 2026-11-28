@@ -4,6 +4,7 @@ import { DayTimeline } from '../components/DayTimeline'
 import { IncidentDetail } from '../components/IncidentDetail'
 import { LiveMap } from '../components/LiveMap'
 import { PriorityQueue } from '../components/PriorityQueue'
+import { PushCard } from '../components/PushCard'
 import { ResolutionDialog } from '../components/ResolutionDialog'
 import { StatusBar } from '../components/StatusBar'
 import { useNowMinute } from '../lib/useNow'
@@ -69,6 +70,7 @@ export function CommandCenter() {
     <div className={`relative flex h-full flex-col ${detail ? 'overflow-hidden lg:min-h-[560px]' : 'min-h-[560px]'} lg:grid lg:grid-rows-[auto_minmax(0,1fr)_auto] ${supervision ? 'lg:grid-cols-[minmax(0,1fr)_38rem]' : 'lg:grid-cols-[minmax(0,1fr)_32rem]'}`}>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         {!supervision && <StatusBar incidents={incidents} cameras={cameras} health={health} />}
+        {!supervision && !isMock && <PushCard />}
         {!supervision && isMock && (
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5" role="group" aria-label="Simulateur d'incidents">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted"><span className={`size-2 rounded-full ${simRunning ? "bg-ok" : "bg-warn"}`} aria-hidden="true" />Incidents automatiques : {simRunning ? 'activés' : 'arrêtés'}</span>

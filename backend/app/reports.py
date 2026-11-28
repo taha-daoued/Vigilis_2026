@@ -16,6 +16,7 @@ from app.config import Settings, get_settings
 from app.incidents import apply_status, serialize
 from app.media import NotVideo, TooLarge, VideoStore
 from app.models import AnalysisResult, ConsentWithdrawal, ReportRequest, ReportReview
+from app.notifications import get_announcer
 from app.realtime import RealtimeHub, get_hub
 from app.repository import AlertRepository
 from app.sos import get_repository
@@ -55,6 +56,7 @@ def create_report(
     user: CurrentUser = Depends(require_user),
     repo: AlertRepository = Depends(get_repository),
     hub: RealtimeHub = Depends(get_hub),
+    announce=Depends(get_announcer),
 ):
     now = datetime.now(timezone.utc)
     recent = [a for a in repo.list_alerts(user.uid) if a.get("source") == "temoin" and a["receivedAt"] >= now - timedelta(hours=1)]
@@ -77,6 +79,7 @@ def create_report(
     }
     report_id = repo.create_alert(alert, entry("signalement", "Signalement témoin reçu", user.uid, now))
     hub.notify()
+    announce("Nouveau signalement témoin")
     return JSONResponse({"id": report_id}, status_code=status.HTTP_201_CREATED)
 
 

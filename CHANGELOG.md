@@ -1,5 +1,10 @@
 # Changelog
 
+## 28/11/2026 : notifications push aux administrateurs
+- Nouvel SOS, nouvelle détection caméra ou nouveau signalement témoin : message FCM envoyé après la réponse, sans nom ni position. Un échec d'envoi ne bloque rien.
+- Carte « Notifications » au centre de commande (activer / désactiver) ; la déconnexion retire l'appareil. Clé publique dans VITE_FIREBASE_VAPID_KEY.
+- Tests : backend 147, interface 87, règles Firestore 15. Essai de l'auteur sur PC : notification reçue sur Edge, pas sur Chrome (cause non recherchée). **Non testé** : la réception sur iPhone.
+
 ## 28/11/2026 : connexion en mode connecté
 - ngrok gratuit : l'application demande la vraie réponse de l'API au lieu de la page d'avertissement (erreur « string did not match » sur iPhone).
 - En-têtes admin et utilisateur : « Hello + nom » (nom du compte, sinon début de l'e-mail) au lieu de l'e-mail, et flèche de retour à la dernière page.
