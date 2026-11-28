@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from app.auth import get_verifier, require_ai_key
+from app.auth import AI_ALIVE_SECONDS, ai_state, get_verifier, require_ai_key
 from app.config import Settings, get_settings
 from app.main import create_app
 from tests.conftest import bearer
@@ -8,7 +8,20 @@ from tests.conftest import bearer
 
 def test_health_is_public(client):
     r = client.get("/health")
-    assert r.status_code == 200 and r.json() == {"status": "ok"}
+    assert r.status_code == 200 and r.json() == {"status": "ok", "ai": "inactif"}
+
+
+def test_ai_is_active_only_after_a_call_with_the_right_key(client):
+    client.get("/test/ai", headers={"X-API-Key": "mauvaise-cle"})
+    assert client.get("/health").json()["ai"] == "inactif"
+    client.get("/test/ai", headers={"X-API-Key": "cle-de-test"})
+    assert client.get("/health").json()["ai"] == "actif"
+
+
+def test_ai_becomes_inactive_after_a_silence():
+    assert ai_state(None, 1000) == "inactif"
+    assert ai_state(1000, 1000 + AI_ALIVE_SECONDS) == "actif"
+    assert ai_state(1000, 1001 + AI_ALIVE_SECONDS) == "inactif"
 
 
 def test_me_without_token_is_401(client):

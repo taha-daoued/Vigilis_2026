@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.auth import CurrentUser, require_user
+from app.auth import CurrentUser, ai_state, require_user
 from app.config import get_settings
 from app.detections import router as detections_router
 from app.incidents import router as incidents_router
@@ -53,13 +53,14 @@ def create_app(warm_up: bool = False) -> FastAPI:
     @app.get("/health")
     def health():
         # Aucune donnée sensible : sert au tableau de bord « Santé » et aux tests.
-        return {"status": "ok"}
+        return {"status": "ok", "ai": ai_state(app.state.ai_seen, time.monotonic())}
 
     @app.get("/me")
     def me(user: CurrentUser = Depends(require_user)):
         """Renvoie l'identité vérifiée : le frontend s'en sert pour connaître son rôle."""
         return {"uid": user.uid, "email": user.email, "role": user.role}
 
+    app.state.ai_seen = None  # aucun contact du service IA depuis le démarrage
     app.state.hub = RealtimeHub()  # administrateurs connectés en WebSocket (voir app/realtime.py)
     # Notifications réelles seulement pour le vrai serveur : les tests n'envoient jamais rien.
     app.state.devices = FirestoreDevices(get_settings()) if warm_up else InMemoryDevices()

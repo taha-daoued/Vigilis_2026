@@ -113,12 +113,11 @@ const incidents: IncidentsApi = {
   },
   searchLogs: (query) => apiFetch<LogPage>('/logs/search', { method: 'POST', body: query }),
   async getHealth(): Promise<SystemHealth> {
-    const apiUp = await apiFetch<{ status: string }>('/health')
-      .then((h) => h.status === 'ok')
-      .catch(() => false)
+    const server = await apiFetch<{ status: string; ai?: 'actif' | 'inactif' }>('/health').catch(() => null)
+    const apiUp = server?.status === 'ok'
     // Temps réel : actif si le WebSocket est ouvert, sinon dégradé (l'interrogation périodique prend le relais).
     const realtimeState = socketClient?.state === 'open' ? 'actif' : 'degrade'
-    return { aiService: 'inactif', api: apiUp ? 'actif' : 'inactif', realtime: realtimeState, lastLatencyMs: null }
+    return { aiService: server?.ai ?? 'inactif', api: apiUp ? 'actif' : 'inactif', realtime: realtimeState, lastLatencyMs: null }
   },
   async setStatus(id, status, _actor, resolution) {
     if (status === 'cloture' && !resolution) throw new Error('Résolution obligatoire à la clôture (confirmé ou fausse alerte).')

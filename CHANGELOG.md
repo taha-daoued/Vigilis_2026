@@ -1,5 +1,9 @@
 # Changelog
 
+## 28/11/2026 : état réel du service IA
+- Mode connecté : « Actif » si le service IA a contacté le serveur depuis moins de 2 minutes (champ « ai » de /health), au lieu de « Inactif » en permanence ; badges « Simulé » retirés du tableau de bord et de la page Santé hors démo.
+- Limite : seul le contact du service est vérifié, pas la qualité des détections.
+
 ## 28/11/2026 : notifications push aux administrateurs
 - Nouvel SOS, nouvelle détection caméra ou nouveau signalement témoin : message FCM envoyé après la réponse, sans nom ni position. Un échec d'envoi ne bloque rien.
 - Carte « Notifications » au centre de commande (activer / désactiver) ; la déconnexion retire l'appareil. Clé publique dans VITE_FIREBASE_VAPID_KEY.

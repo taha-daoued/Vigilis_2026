@@ -37,7 +37,7 @@ function ServiceCard({ label, state }: { label: string; state: ServiceState }) {
   return (
     <li className="card flex items-center justify-between gap-2 p-4">
       <span className="font-semibold">{label}</span>
-      <span className={`flex items-center gap-2 text-sm font-bold ${s.cls}`}><span aria-hidden="true">{s.icon}</span>{s.label} <SimulatedBadge /></span>
+      <span className={`flex items-center gap-2 text-sm font-bold ${s.cls}`}><span aria-hidden="true">{s.icon}</span>{s.label} {isMock && <SimulatedBadge />}</span>
     </li>
   )
 }
@@ -65,7 +65,7 @@ export function AdminHealth() {
     <div className="mx-auto max-w-5xl space-y-6 p-4">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Santé du système</h1>
-        <p className="text-sm text-muted">24/7 = architecture cible, pas une garantie de cette démonstration. Les indicateurs ci-dessous sont simulés.</p>
+        <p className="text-sm text-muted">24/7 = architecture cible, pas une garantie de cette démonstration.{isMock ? ' Les indicateurs ci-dessous sont simulés.' : ' Service IA « Actif » : il a contacté le serveur depuis moins de 2 minutes.'}</p>
       </div>
 
       <section aria-labelledby="cams">
@@ -89,7 +89,7 @@ export function AdminHealth() {
       </section>
 
       <section aria-labelledby="lat" className="card space-y-3 p-4">
-        <h2 id="lat" className="flex flex-wrap items-center gap-2 font-bold">Latence de bout en bout du dernier incident <SimulatedBadge /></h2>
+        <h2 id="lat" className="flex flex-wrap items-center gap-2 font-bold">Latence de bout en bout du dernier incident {isMock && <SimulatedBadge />}</h2>
         <p className="text-3xl font-extrabold">{ms === null ? '—' : `${(ms / 1000).toFixed(1).replace('.', ',')} s`}
           <span className={`ml-3 text-base font-bold ${under ? 'text-ok' : 'text-warn'}`}>{ms === null ? '' : under ? '✓ Sous l\'objectif' : '⚠ Au-dessus de l\'objectif'}</span>
         </p>
@@ -97,7 +97,7 @@ export function AdminHealth() {
           <div className="h-3 rounded bg-brand-500" style={{ width: `${Math.min(100, ((ms ?? 0) / GAUGE_MAX_MS) * 100)}%` }} />
           <div className="absolute -top-1 h-5 w-0.5 bg-ink" style={{ left: `${(OBJECTIVE_MS / GAUGE_MAX_MS) * 100}%` }} aria-hidden="true" />
         </div>
-        <p className="text-xs text-muted">Repère : objectif {'<'} 3 s. Objectif, pas une mesure garantie : la vraie latence sera mesurée avec le service IA.</p>
+        <p className="text-xs text-muted">Repère : objectif {'<'} 3 s. Objectif, pas une mesure garantie : {isMock ? 'la vraie latence sera mesurée avec le service IA.' : 'cet écran ne mesure pas la latence en mode connecté.'}</p>
       </section>
     </div>
   )

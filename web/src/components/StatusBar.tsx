@@ -2,6 +2,7 @@
 import { memo } from 'react'
 import { formatDuration } from '../lib/format'
 import { meanTakeSeconds } from '../lib/stats'
+import { isMock } from '../services'
 import type { Camera, Incident, SystemHealth } from '../services'
 import { SimulatedBadge } from './badges'
 
@@ -24,7 +25,7 @@ export const StatusBar = memo(function StatusBar({ incidents, cameras, health }:
       <Stat label="En cours" value={incidents.filter((i) => i.status === 'en_cours').length} />
       <Stat label="Délai moyen de prise en charge" value={mean === null ? '—' : formatDuration(mean)} />
       <Stat label="Caméras en ligne" value={`${cameras.filter((c) => c.online).length}/${cameras.length}`} />
-      <Stat label="Service IA" value={<span className="text-lg">{health ? AI_LABEL[health.aiService] : '…'}</span>} extra={<SimulatedBadge />} />
+      <Stat label="Service IA" value={<span className="text-lg">{health ? AI_LABEL[health.aiService] : '…'}</span>} extra={isMock && <SimulatedBadge />} />
     </section>
   )
 })

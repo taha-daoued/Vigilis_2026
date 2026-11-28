@@ -5,15 +5,18 @@ avec Firebase ; le rôle (user / admin) vient du custom claim « role » posé c
 Les jetons et les clés ne sont jamais écrits dans les logs.
 """
 import hmac
+import time
 from dataclasses import dataclass
 from typing import Protocol
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import Settings, get_settings
 
 bearer = HTTPBearer(auto_error=False)
+# Le service d'analyse demande les vidéos toutes les 5 s ; une analyse en cours peut l'occuper un moment.
+AI_ALIVE_SECONDS = 120
 
 
 class TokenVerifier(Protocol):
@@ -74,6 +77,7 @@ def require_admin(user: CurrentUser = Depends(current_user)) -> CurrentUser:
 
 
 def require_ai_key(
+    request: Request,
     x_api_key: str | None = Header(default=None),
     settings: Settings = Depends(get_settings),
 ) -> None:
@@ -82,3 +86,9 @@ def require_ai_key(
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Clé du service IA non configurée")
     if x_api_key is None or not hmac.compare_digest(x_api_key, settings.ai_api_key):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Clé API invalide")
+    request.app.state.ai_seen = time.monotonic()  # dernier contact du service IA
+
+
+def ai_state(last_seen: float | None, now: float) -> str:
+    """« actif » seulement si le service IA a contacté le serveur récemment."""
+    return "actif" if last_seen is not None and now - last_seen <= AI_ALIVE_SECONDS else "inactif"
