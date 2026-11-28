@@ -1,5 +1,6 @@
 // Implémentation FastAPI + Firebase des contrats de ../api.ts (activée par VITE_DATA_MODE=http).
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth'
+import { authErrorMessage } from './authErrors'
 import { DEFAULT_PREFS } from '../../lib/seeds'
 import type { AuthApi, IncidentsApi, PrefsApi, ReportsApi, Services, SosApi } from '../api'
 import type { Incident, LogPage, PrivacyPrefs, Role, SystemHealth, User } from '../types'
@@ -59,12 +60,13 @@ function applyPolling() {
   timer = setInterval(notify, socketClient?.state === 'open' ? POLL_WITH_SOCKET_MS : POLL_FALLBACK_MS)
 }
 
-const FIREBASE_ERRORS: Record<string, string> = {
-  'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
-  'auth/invalid-email': 'Adresse e-mail invalide.',
-  'auth/user-disabled': 'Ce compte est désactivé.',
-  'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
-  'auth/network-request-failed': 'Réseau indisponible.',
+/** Après la connexion Firebase : le rôle vient du serveur (custom claim vérifié), jamais du navigateur. */
+async function loadProfile(): Promise<User> {
+  const me = await apiFetch<{ uid: string; email: string | null; role: Role }>('/me')
+  const displayName = firebaseAuth().currentUser?.displayName ?? undefined
+  const user: User = { id: me.uid, name: me.email ?? me.uid, email: me.email ?? '', role: me.role, displayName }
+  writeJson(USER_KEY, user)
+  return user
 }
 
 const auth: AuthApi = {
@@ -72,14 +74,18 @@ const auth: AuthApi = {
     try {
       await signInWithEmailAndPassword(firebaseAuth(), email, password)
     } catch (e) {
-      const code = (e as { code?: string }).code ?? ''
-      throw new Error(FIREBASE_ERRORS[code] ?? 'Connexion impossible.')
+      throw new Error(authErrorMessage(e))
     }
-    // Le rôle vient du serveur (custom claim vérifié), jamais du navigateur.
-    const me = await apiFetch<{ uid: string; email: string | null; role: Role }>('/me')
-    const user: User = { id: me.uid, name: me.email ?? me.uid, email: me.email ?? email, role: me.role }
-    writeJson(USER_KEY, user)
-    return user
+    return loadProfile()
+  },
+  async loginWithGoogle() {
+    try {
+      // Fenêtre ouverte directement au clic (sinon le navigateur la bloque).
+      await signInWithPopup(firebaseAuth(), new GoogleAuthProvider())
+    } catch (e) {
+      throw new Error(authErrorMessage(e))
+    }
+    return loadProfile()
   },
   async loginAs() {
     throw new Error('Non disponible en mode connecté : utilisez un vrai compte.')

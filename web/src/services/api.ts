@@ -36,6 +36,8 @@ export interface IncidentsApi {
 
 export interface AuthApi {
   login(email: string, password: string): Promise<User>
+  /** Mode connecté seulement : un nouveau compte Google a le rôle « user ». */
+  loginWithGoogle(): Promise<User>
   loginAs(role: Role): Promise<User>
   logout(): void
   current(): User | null

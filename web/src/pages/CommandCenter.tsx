@@ -66,7 +66,7 @@ export function CommandCenter() {
   return (
     // Grille : à droite la file sur TOUTE la hauteur ; à gauche les indicateurs, la carte, puis la frise sous la carte.
     // Sur petit écran, tout s'empile dans cet ordre : indicateurs, carte, file, frise.
-    <div className={`relative flex h-full min-h-[560px] flex-col lg:grid lg:grid-rows-[auto_minmax(0,1fr)_auto] ${supervision ? 'lg:grid-cols-[minmax(0,1fr)_38rem]' : 'lg:grid-cols-[minmax(0,1fr)_32rem]'}`}>
+    <div className={`relative flex h-full flex-col ${detail ? 'overflow-hidden lg:min-h-[560px]' : 'min-h-[560px]'} lg:grid lg:grid-rows-[auto_minmax(0,1fr)_auto] ${supervision ? 'lg:grid-cols-[minmax(0,1fr)_38rem]' : 'lg:grid-cols-[minmax(0,1fr)_32rem]'}`}>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         {!supervision && <StatusBar incidents={incidents} cameras={cameras} health={health} />}
         {!supervision && isMock && (

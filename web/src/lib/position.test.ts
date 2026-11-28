@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_CENTER } from './geo'
-import { resolvePosition } from './position'
+import { positionPill, resolvePosition } from './position'
 
 const real = { lat: 36.8, lng: 10.18 }
+
+describe("pastille de position de l'écran SOS", () => {
+  it('ne dit « active » que si une position partira avec le SOS', () => {
+    expect(positionPill(true, real)).toEqual({ ok: true, label: 'Position active' })
+    expect(positionPill(true, null)).toEqual({ ok: false, label: 'Position indisponible' })
+    expect(positionPill(false, real).label).toBe('Position non partagée')
+    expect(positionPill(null, null).ok).toBe(false)
+  })
+})
 
 describe('position envoyée avec le SOS', () => {
   it('envoie la position réelle quand elle existe, en démo comme en connecté', () => {

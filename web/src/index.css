@@ -124,6 +124,12 @@ h1, h2, h3 { letter-spacing: -.02em; }
   transition: transform .12s, box-shadow .2s; }
 .sos-btn:active .sos-core, .sos-btn[data-holding='true'] .sos-core { transform: scale(.955); box-shadow: 0 0 0 10px rgb(220 38 38 / .25), 0 8px 24px -6px rgb(185 28 28 / .7), inset 0 2px 0 rgb(255 255 255 / .2); }
 
+/* Téléphone : Safari zoome sur tout champ écrit en moins de 16 px et la page reste décalée (bord droit coupé,
+   bannière sous l'heure). */
+@media (pointer: coarse), (max-width: 640px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
 /* Listes et sélecteurs compacts */
 .select { min-height: 40px; padding: .35rem 2rem .35rem .7rem; border-radius: .65rem; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: .85rem; font-weight: 500;
   transition: border-color .15s, box-shadow .15s; }

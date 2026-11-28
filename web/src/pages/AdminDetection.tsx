@@ -1,5 +1,5 @@
 // Illustration du pipeline : squelette simulé + moteur de décision (seuil + fenêtres consécutives).
-// Aucune analyse réelle : le service IA (pose + vidéo + règles de chute) viendra plus tard.
+// Aucune analyse réelle ici : le service IA (dossier ai/) tourne à part, avec ses propres seuils.
 import { useEffect, useMemo, useState } from 'react'
 import { ExperimentalBadge } from '../components/badges'
 import { REQUIRED_WINDOWS, THRESHOLDS, evaluateWindows } from '../lib/decision'
@@ -56,7 +56,7 @@ export function AdminDetection() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4">
       <h1 className="text-2xl font-extrabold tracking-tight">Détection : démo du pipeline</h1>
-      <p className="text-sm text-muted">Illustration : l'analyse réelle sera faite par le service IA (YOLO26-pose + MoViNet + règles de chute).</p>
+      <p className="text-sm text-muted">Illustration seulement : aucune image n'est analysée sur cette page. L'analyse réelle est faite par le service IA, à part : VideoMAE pour la violence, YOLO26n-pose et des règles pour la chute, YOLO26n pour le feu et la fumée.</p>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Choix du scénario">
         {(['violence', 'chute', 'vol', 'normal'] as Scenario[]).map((s) => (
@@ -110,7 +110,7 @@ export function AdminDetection() {
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-xs text-muted">Scores et seuils : valeurs de démonstration, pas des résultats de modèle. Les vraies valeurs seront calibrées sur le jeu de test.</p>
+        <p className="mt-3 text-xs text-muted">Scores, seuils et nombre de fenêtres : valeurs de démonstration, pas des résultats de modèle. Le service IA a ses propres réglages (violence : seuil 0,5 par défaut et 2 fenêtres consécutives). Les mesures réelles sont dans « Performance et conformité ».</p>
       </section>
     </div>
   )

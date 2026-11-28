@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        // Tunnel : pas de cache. La page d'avertissement de ngrok bloque les mises à jour du service worker et le
+        // téléphone garderait l'ancienne version. Ce worker se désinstalle et vide le cache.
+        selfDestroying: mode === 'tunnel',
         includeAssets: ['favicon.svg', 'icon-192.png'],
         manifest: {
           name: 'Vigilis',

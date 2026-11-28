@@ -1,5 +1,19 @@
 # Changelog
 
+## 28/11/2026 : connexion en mode connecté
+- ngrok gratuit : l'application demande la vraie réponse de l'API au lieu de la page d'avertissement (erreur « string did not match » sur iPhone).
+- En-têtes admin et utilisateur : « Hello + nom » (nom du compte, sinon début de l'e-mail) au lieu de l'e-mail, et flèche de retour à la dernière page.
+- iPhone : champs en 16 px pour éviter le zoom automatique de Safari (page décalée, bord droit coupé, bannière sous l'heure) ; la pastille SOS ne dit « Position active » que si une position partira ; libellés d'attente raccourcis.
+- Déconnexion : la flèche retour ne revient plus aux pages du compte précédent, et les incidents chargés sont effacés de la mémoire (essayé avec les deux comptes démo).
+- Mode tunnel sans cache hors ligne : le téléphone gardait l'ancienne version, car ngrok bloquait la mise à jour du service worker. La démo normale n'est pas modifiée.
+- Écran de connexion : bouton pour afficher le mot de passe ; « Continuer avec Google » (hors démo, un nouveau compte a le rôle utilisateur).
+- Tests, lint et construction vérifiés ; écran vérifié en 375 × 812. **Non testé** : une connexion Google réelle (domaine à autoriser dans Firebase).
+
+## 28/11/2026 : affichage sur téléphone et pages d'information
+- Détail d'incident plein écran sur téléphone ; en-têtes admin et utilisateur plus courts ; nom de la personne dans l'historique de la vidéo (démo) ; nom d'une caméra donné seulement à moins de 300 m.
+- « Performance et conformité » reprend les mesures documentées avec leurs limites ; « Détection » ne mentionne plus MoViNet.
+- Vérifié en émulation 375 × 812 et en 1440 × 860. **Non revérifié sur l'iPhone.**
+
 ## 27/11/2026 : test sur téléphone par tunnel
 - Mode `tunnel` (`web/.env.tunnel`) : API relative `/api` relayée par le serveur d'aperçu, WebSocket compris ; domaines ngrok acceptés ; le service worker n'intercepte pas `/api`.
 - iPhone : icône d'écran d'accueil, `viewport-fit=cover` ; titre et description sans « données simulées » hors démo.

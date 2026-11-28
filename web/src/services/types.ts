@@ -161,6 +161,7 @@ export interface User {
   name: string
   email: string
   role: Role
+  displayName?: string // nom du compte (Google), pour l'en-tête seulement
 }
 
 export interface DbState {

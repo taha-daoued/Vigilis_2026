@@ -146,6 +146,9 @@ const auth: AuthApi = {
     localStorage.setItem(SESSION_KEY, JSON.stringify(found))
     return found
   },
+  async loginWithGoogle() {
+    throw new Error('Connexion Google indisponible en démo.')
+  },
   async loginAs(role) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(ACCOUNTS[role]))
     return ACCOUNTS[role]

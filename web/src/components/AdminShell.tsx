@@ -7,6 +7,8 @@ import { onIncidentArrival, startDataSync, useData } from '../stores/data'
 import { useSession } from '../stores/session'
 import { useToasts } from '../stores/toasts'
 import { useUi } from '../stores/ui'
+import { greetingName } from '../lib/header'
+import { BackButton } from './BackButton'
 import { DemoBanner } from './DemoBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { BrandMark, Icon, type IconName } from './Icon'
@@ -105,24 +107,24 @@ export function AdminShell() {
           </div>
         </div>
       ) : (
-        <header className="topbar flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
-          <span className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight"><BrandMark />Vigilis <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Admin</span></span>
-          <nav aria-label="Navigation administrateur" className="flex flex-wrap gap-1">
+        <header className="topbar flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 max-sm:gap-x-1 max-sm:px-3">
+          <span className="flex min-w-0 items-center gap-2.5 text-lg font-extrabold tracking-tight max-sm:flex-1 max-sm:gap-1.5 max-sm:text-base"><BackButton /><BrandMark /><span className="min-w-0 truncate">Hello {greetingName(user)}</span><span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted max-sm:hidden">Admin</span></span>
+          <nav aria-label="Navigation administrateur" className="flex flex-wrap gap-1 max-sm:order-3 max-sm:gap-0">
             {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} title={l.label} aria-label={l.label} className={({ isActive }) => `btn !min-h-10 !rounded-full !px-3.5 !text-[.85rem] ${isActive ? 'btn-primary' : 'btn-ghost'}`}>
+              <NavLink key={l.to} to={l.to} end={l.end} title={l.label} aria-label={l.label} className={({ isActive }) => `btn !min-h-10 !rounded-full !px-3.5 !text-[.85rem] max-sm:!min-w-10 max-sm:!px-2 ${isActive ? 'btn-primary' : 'btn-ghost'}`}>
                 {({ isActive }) => (<><Icon name={l.icon} size={16} /><span className={isActive ? 'hidden lg:inline' : 'hidden min-[1800px]:inline'}>{l.label}</span></>)}
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          {/* Sur téléphone : vue, thème et son sur la 1re rangée ; navigation, remise à zéro et déconnexion sur la 2e. */}
+          <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:contents">
             <RoleSwitcher />
-            <TourButton compact />
-            <ThemeToggle />
-            <SoundToggle />
-            <button className="btn" title="Mode supervision" aria-label="Mode supervision" onClick={() => { navigate('/admin'); setSupervision(true) }}><Icon name="expand" /><span className="hidden min-[1800px]:inline">Mode supervision</span></button>
-            {isMock && <button className="btn btn-ghost" title="Réinitialiser la démo" aria-label="Réinitialiser la démo" onClick={reset}><Icon name="reset" /><span className="hidden min-[1800px]:inline">Réinitialiser la démo</span></button>}
-            <span className="hidden rounded-full bg-surface-2 px-3 py-1.5 text-sm font-semibold min-[1800px]:inline">{user?.name}</span>
-            <button className="btn btn-ghost" title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/') }}><Icon name="logout" /><span className="hidden min-[1800px]:inline">Déconnexion</span></button>
+            <span className="max-sm:hidden"><TourButton compact /></span>
+            <span className="flex gap-1 max-sm:ml-auto"><ThemeToggle /><SoundToggle /></span>
+            <span className="hidden max-sm:order-2 max-sm:block max-sm:basis-full" aria-hidden="true" />
+            <button className="btn max-sm:!hidden" title="Mode supervision" aria-label="Mode supervision" onClick={() => { navigate('/admin'); setSupervision(true) }}><Icon name="expand" /><span className="hidden min-[1800px]:inline">Mode supervision</span></button>
+            {isMock && <button className="btn btn-ghost max-sm:order-4 max-sm:ml-auto max-sm:!px-2" title="Réinitialiser la démo" aria-label="Réinitialiser la démo" onClick={reset}><Icon name="reset" /><span className="hidden min-[1800px]:inline">Réinitialiser la démo</span></button>}
+            <button className={`btn btn-ghost max-sm:order-4 max-sm:!px-2 ${isMock ? '' : 'max-sm:ml-auto'}`} title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/', { replace: true }) }}><Icon name="logout" /><span className="hidden min-[1800px]:inline">Déconnexion</span></button>
           </div>
         </header>
       )}

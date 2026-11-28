@@ -88,7 +88,7 @@ export function Home() {
               <li className="flex gap-2"><span className="mt-0.5 text-warn"><Icon name="alert" size={16} /></span>Il ne prédit pas les situations à risque : il détecte et alerte.</li>
               <li className="flex gap-2"><span className="mt-0.5 text-warn"><Icon name="alert" size={16} /></span>Il ne remplace pas les services d'urgence.</li>
               <li className="flex gap-2"><span className="mt-0.5 text-warn"><Icon name="alert" size={16} /></span>La détection de vol est <strong>expérimentale</strong>.</li>
-              <li className="flex gap-2"><span className="mt-0.5 text-warn"><Icon name="alert" size={16} /></span>Aucune performance chiffrée n'est affichée : « À mesurer ».</li>
+              <li className="flex gap-2"><span className="mt-0.5 text-warn"><Icon name="alert" size={16} /></span>Les performances mesurées sont limitées à des jeux publics et à quelques essais : elles ne garantissent rien sur une scène réelle.</li>
             </ul>
           </div>
         </section>

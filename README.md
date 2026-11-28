@@ -70,7 +70,7 @@ HTTPS est utile : la géolocalisation navigateur l'exige.
 | Images | Vignettes SVG, visages floutés | Images réelles floutées |
 | Notifications | Toast dans l'interface | FCM / e-mail |
 
-Aucun indicateur de performance n'est affiché : « À mesurer ». Le vol est expérimental. 24/7 est une architecture cible.
+La page « Performance et conformité » reprend les mesures des documents d'évaluation, avec leurs limites. Le vol est expérimental. 24/7 est une architecture cible.
 
 ## Passer en mode FastAPI (V2) : fichiers à remplacer
 1. Créer `web/src/services/http/` (implémentations de `IncidentsApi`, `AuthApi`, `SosApi`, voir son README).

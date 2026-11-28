@@ -14,6 +14,12 @@ export interface PositionState {
   message: string | null
 }
 
+/** Pastille d'état du SOS : « active » seulement si une position partira vraiment, pas dès que le partage est autorisé. */
+export function positionPill(consent: boolean | null, position: LatLng | null): { ok: boolean; label: string } {
+  if (consent !== true) return { ok: false, label: 'Position non partagée' }
+  return position ? { ok: true, label: 'Position active' } : { ok: false, label: 'Position indisponible' }
+}
+
 export function resolvePosition(consent: boolean | null, real: LatLng | null, demo: boolean, failure: string | null): PositionState {
   if (consent === false) {
     return { position: null, displayPosition: DEMO_CENTER, source: 'non partagée', message: 'Partage GPS désactivé : le SOS sera envoyé sans position.' }

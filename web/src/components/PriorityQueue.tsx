@@ -106,9 +106,9 @@ export function PriorityQueue({ incidents, selectedId, freshIds, waitThresholdS,
             <option value="score">Tri : score</option>
           </select>
           <select aria-label="Attente maximale avant alerte" className={sel} value={waitThresholdS} onChange={(e) => onThresholdChange(Number(e.target.value))}>
-            <option value={60}>Attente max. 1 min</option>
-            <option value={120}>Attente max. 2 min</option>
-            <option value={300}>Attente max. 5 min</option>
+            <option value={60}>Attente 1 min</option>
+            <option value={120}>Attente 2 min</option>
+            <option value={300}>Attente 5 min</option>
           </select>
         </div>
       </header>

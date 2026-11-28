@@ -36,7 +36,8 @@ export const mockReports: ReportsApi = {
       if (!inc) return
       inc.hasVideo = true
       inc.videoExpiresAt = inc.trainingConsent ? undefined : new Date(Date.parse(inc.receivedAt) + RETENTION_MS).toISOString()
-      d.logs.push(log(id, 'signalement', 'Vidéo reçue', inc.userId ?? 'témoin'))
+      const author = d.logs.find((l) => l.incidentId === id && l.kind === 'signalement')?.actor // nom noté à la réception
+      d.logs.push(log(id, 'signalement', 'Vidéo reçue', author ?? 'témoin'))
     })
   },
   async loadVideo(id, admin) {

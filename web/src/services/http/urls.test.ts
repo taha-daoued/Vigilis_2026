@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { wsUrl } from './urls'
+import { tunnelHeaders, wsUrl } from './urls'
+
+describe('en-têtes du mode tunnel', () => {
+  it("évite la page d'avertissement ngrok quand l'API est relative", () => {
+    expect(tunnelHeaders('/api')).toEqual({ 'ngrok-skip-browser-warning': 'true' })
+  })
+
+  it("n'ajoute rien avec une API absolue (le CORS du backend resterait inchangé)", () => {
+    expect(tunnelHeaders('http://localhost:8000')).toEqual({})
+  })
+})
 
 describe('adresse du WebSocket', () => {
   it('suit une API absolue, comme en développement', () => {

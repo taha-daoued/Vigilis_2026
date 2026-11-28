@@ -3,6 +3,8 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { startDataSync } from '../stores/data'
 import { useSession } from '../stores/session'
 import { useSosTracking } from '../lib/useSosTracking'
+import { greetingName } from '../lib/header'
+import { BackButton } from './BackButton'
 import { DemoBanner } from './DemoBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { BrandMark, Icon, type IconName } from './Icon'
@@ -26,14 +28,13 @@ export function UserShell() {
     <div className="min-h-full bg-bg text-ink">
       <DemoBanner />
       <div className="mx-auto flex min-h-[calc(100%-1.75rem)] max-w-md flex-col px-4 pb-24">
-        <header className="flex flex-wrap items-center justify-between gap-2 py-3">
-          <p className="flex items-center gap-2.5 font-bold"><BrandMark size={30} />{user?.name}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <RoleSwitcher />
-            <TourButton />
-            <ThemeToggle />
-            <button className="btn btn-ghost text-sm" onClick={() => { logout(); navigate('/') }}><Icon name="logout" />Déconnexion</button>
-          </div>
+        <header className="flex flex-wrap items-center gap-x-1 gap-y-2 py-3">
+          <BackButton />
+          <p className="mr-auto flex min-w-0 flex-1 items-center gap-2.5 font-bold"><BrandMark size={30} /><span className="truncate">Hello {greetingName(user)}</span></p>
+          <TourButton compact />
+          <ThemeToggle />
+          <button className="btn btn-ghost" title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/', { replace: true }) }}><Icon name="logout" /></button>
+          <div className="basis-full empty:hidden"><RoleSwitcher /></div>
         </header>
         <main className="page-enter flex-1"><Outlet /></main>
       </div>

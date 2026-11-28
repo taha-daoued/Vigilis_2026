@@ -21,10 +21,13 @@ export function formatPosition(p: LatLng): string {
   return `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`
 }
 
-/** Lieu lisible pour l'utilisateur : « Près de Parking (adresse simulée) » + coordonnées arrondies. */
+/** Au-delà de cette distance, le nom d'une caméra ne décrit plus le lieu. */
+export const NEAR_METERS = 300
+
+/** Lieu lisible pour l'utilisateur : coordonnées arrondies, précédées de « Près de … » si une caméra est proche. */
 export function placeLabel(p: LatLng | null, cameras: Camera[]): string {
   if (!p) return 'Position non transmise'
   const rounded = `${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}`
   const nearest = [...cameras].sort((a, b) => distanceMeters(a.position, p) - distanceMeters(b.position, p))[0]
-  return nearest ? `Près de « ${nearest.name} » (adresse simulée) · ${rounded}` : rounded
+  return nearest && distanceMeters(nearest.position, p) <= NEAR_METERS ? `Près de « ${nearest.name} » · ${rounded}` : rounded
 }

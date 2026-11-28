@@ -1,6 +1,7 @@
 // Accès à FastAPI : ajoute l'ID token Firebase à chaque appel. Aucun jeton n'est affiché ni stocké par nous.
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
+import { tunnelHeaders } from './urls'
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
@@ -30,7 +31,7 @@ export async function apiBlob(path: string, init: { method?: string; body?: Blob
   const auth = firebaseAuth()
   await auth.authStateReady()
   const token = await auth.currentUser?.getIdToken()
-  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
+  const headers: Record<string, string> = { ...tunnelHeaders(API_URL), ...(token ? { Authorization: `Bearer ${token}` } : {}) }
   if (init.body) headers['Content-Type'] = init.body.type || 'application/octet-stream'
   let res: Response
   try {
@@ -53,7 +54,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: init.method ?? 'GET',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { 'Content-Type': 'application/json', ...tunnelHeaders(API_URL), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     })
   } catch {
@@ -66,5 +67,10 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
       .catch(() => null)
     throw new ApiError(detail ?? `Erreur ${res.status}`, res.status)
   }
-  return (await res.json()) as T
+  // Une page HTML à la place du JSON (tunnel, proxy) : message clair plutôt que l'erreur brute du navigateur.
+  try {
+    return (await res.json()) as T
+  } catch {
+    throw new ApiError('Réponse inattendue du serveur. Rechargez la page.', res.status)
+  }
 }

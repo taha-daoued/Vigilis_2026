@@ -14,6 +14,6 @@ Prérequis : `npm run build && npm run preview` dans `web/` (ou le site héberg�
 | 4:00 | Fenêtre A : **Santé** → **Simuler une panne caméra**. | Caméras, état des services (Simulé), latence du dernier incident vs **objectif** 3 s (« objectif, pas une mesure garantie »). La panne se voit dans la bande d'état, sur la carte et dans le journal. **Rétablir**. |
 | 4:30 | **Statistiques** puis **Mode supervision** (Échap pour quitter). | Carte de chaleur heure × jour, part de fausses alertes (« indicateur opérationnel, pas une métrique du modèle »), aucune prévision. Supervision : plein écran, texte agrandi, son muet par défaut (SOS et violence seulement). |
 
-Compléments possibles : page **Détection** (seuil + fenêtres consécutives), **Performance et conformité** (« À mesurer »), export CSV du journal, sélecteur **Vue démo** pour passer d'admin à utilisateur sans déconnexion, pages utilisateur **Alertes / Carte / Vie privée / Contacts** (« Prévu V2 »).
+Compléments possibles : page **Détection** (seuil + fenêtres consécutives), **Performance et conformité** (mesures réelles et leurs limites), export CSV du journal, sélecteur **Vue démo** pour passer d'admin à utilisateur sans déconnexion, pages utilisateur **Alertes / Carte / Vie privée / Contacts** (« Prévu V2 »).
 
 Hors ligne : installer la PWA puis couper le réseau ; l'app utilisateur reste utilisable, seules les tuiles de carte manquent (fond de grille de repli).

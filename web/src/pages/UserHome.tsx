@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { AlertTimeline } from '../components/AlertTimeline'
 import { SosLive } from '../components/SosLive'
 import { formatPosition } from '../lib/geo'
+import { positionPill } from '../lib/position'
 import { useOnline } from '../lib/useOnline'
 import { usePosition } from '../lib/usePosition'
 import { prefsApi, sosApi } from '../services'
@@ -79,6 +80,7 @@ export function UserHome() {
   const prefs = useData(selectPrefs(user.id))
   const online = useOnline()
   const pos = usePosition(prefs.gpsConsent)
+  const pill = positionPill(prefs.gpsConsent, pos.position)
   const [lastId, setLastId] = useState<string | null>(null)
   const [dismissed, setDismissed] = useState<string | null>(null)
 
@@ -115,7 +117,7 @@ export function UserHome() {
       <SosButton onTrigger={send} />
 
       <ul className="flex flex-wrap justify-center gap-2" aria-label="État">
-        <StatePill ok={prefs.gpsConsent === true}>{prefs.gpsConsent === true ? 'Position active' : 'Position non partagée'}</StatePill>
+        <StatePill ok={pill.ok}>{pill.label}</StatePill>
         <StatePill ok={online}>{online ? 'Connecté' : 'Hors ligne'}</StatePill>
         <StatePill ok={open.length === 0}>{open.length === 0 ? 'Aucune alerte en cours' : `${open.length} alerte${open.length > 1 ? 's' : ''} en cours`}</StatePill>
       </ul>

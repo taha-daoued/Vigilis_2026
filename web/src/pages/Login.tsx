@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { authApi, isMock } from '../services'
 import type { Role } from '../services'
 import { DemoBanner } from '../components/DemoBanner'
-import { BrandMark } from '../components/Icon'
+import { BrandMark, Icon } from '../components/Icon'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useSession } from '../stores/session'
 
@@ -11,7 +11,8 @@ export function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const state = (location.state ?? {}) as { message?: string; from?: string; role?: Role }
-  const { login, loginAs } = useSession()
+  const { login, loginWithGoogle, loginAs } = useSession()
+  const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -27,7 +28,15 @@ export function Login() {
       setError(err instanceof Error ? err.message : 'Connexion impossible.')
     }
   }
-  const prefill = (role: Role) => {
+  const google = async () => {
+    setError(null)
+    try {
+      go((await loginWithGoogle()).role)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Connexion impossible.')
+    }
+  }
+  const prefill =(role: Role) => {
     const acc = authApi.demoAccounts().find((a) => a.role === role)!
     setEmail(acc.email)
     setPassword(acc.password)
@@ -50,13 +59,23 @@ export function Login() {
             <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
               className="field" />
           </label>
-          <label className="block text-sm font-semibold">
-            Mot de passe
-            <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
-              className="field" />
-          </label>
+          <div className="text-sm font-semibold">
+            <label htmlFor="password">Mot de passe</label>
+            <div className="relative">
+              {/* Pas de majuscule ni de correction automatique quand le mot de passe est affiché. */}
+              <input id="password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password"
+                autoCapitalize="none" autoCorrect="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)}
+                className="field pr-12!" />
+              <button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword}
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted">
+                <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+              </button>
+            </div>
+          </div>
           {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
           <button type="submit" className="btn btn-primary w-full">Se connecter</button>
+          {!isMock && <button type="button" onClick={() => void google()} className="btn w-full">Continuer avec Google</button>}
         </form>
 
         {isMock && <section className="card mt-4 space-y-3 p-5" aria-labelledby="demo">
